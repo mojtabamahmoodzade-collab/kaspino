@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11100f" />
+  <title>KASBINO | مدیریت سالن زیبایی ویدا</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script defer src="src/config.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">V</div>
+      <div class="brand-name">VIDA</div>
+      <div class="brand-sub">BEAUTY SALON</div>
+      <div class="gold-line"></div>
+      <h1>سامانه مدیریت سالن ویدا</h1>
+      <p class="muted">برای ورود، اطلاعات حساب کاربری خود را وارد کنید.</p>
+      <form id="loginForm" class="stack">
+        <label>ایمیل<input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com" required /></label>
+        <label>رمز عبور<input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" required /></label>
+        <button class="btn primary full" type="submit">ورود به پنل</button>
+      </form>
+      <p class="login-note">ورود کارکنان و مدیر با حساب‌های جداگانه انجام می‌شود.</p>
+      <p id="loginError" class="error"></p>
+    </div>
+  </section>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand"><div class="brand-mark small">V</div><div><b>VIDA</b><small>BEAUTY SALON</small></div></div>
+      <div class="salon-label">پنل مدیریت سالن</div>
+      <nav id="mainNav" class="nav-list">
+        <button data-tab="dashboard" class="nav-item active">▦ <span>داشبورد</span></button>
+        <button data-tab="appointments" class="nav-item">◷ <span>نوبت‌ها</span></button>
+        <button data-tab="customers" class="nav-item">♙ <span>مشتریان</span></button>
+        <button data-tab="services" class="nav-item">✧ <span>خدمات</span></button>
+        <button data-tab="payments" class="nav-item owner-only">تومان <span>پرداخت‌ها</span></button>
+        <button data-tab="staff" class="nav-item owner-only">♧ <span>کارکنان</span></button>
+      </nav>
+      <div class="side-bottom"><div class="user-chip"><div class="avatar">V</div><div><b id="sideUserName">کاربر</b><small id="sideUserRole">کاربر سالن</small></div></div><button id="logoutBtn" class="logout">↪ خروج از حساب</button></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><button id="menuToggle" class="menu-toggle" aria-label="منو">☰</button><div><div class="eyebrow">VIDA BEAUTY SALON</div><h2 id="pageTitle">داشبورد</h2></div><div class="top-user"><span class="online-dot"></span><span id="topUserName">کاربر</span></div></header>
+      <div class="content" id="content">
+        <section id="dashboardPage" class="page"></section>
+        <section id="appointmentsPage" class="page hidden"></section>
+        <section id="customersPage" class="page hidden"></section>
+        <section id="servicesPage" class="page hidden"></section>
+        <section id="paymentsPage" class="page hidden"></section>
+        <section id="staffPage" class="page hidden"></section>
+      </div>
+      <footer>VIDA BEAUTY SALON <span>•</span> سامانه مدیریت داخلی سالن</footer>
+    </main>
+  </div>
+</body>
+</html>

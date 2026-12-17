@@ -1,0 +1,11 @@
+{
+  "name": "کاسبینو | مدیریت سالن ویدا",
+  "short_name": "کاسبینو",
+  "description": "سامانه مدیریت سالن زیبایی ویدا",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11100f",
+  "theme_color": "#11100f",
+  "lang": "fa",
+  "dir": "rtl"
+}
