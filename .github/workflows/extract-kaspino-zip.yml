@@ -1,0 +1,71 @@
+
+name: Extract Kaspino ZIP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP safely
+        run: |
+          python3 <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile, shutil, sys
+
+          archives = list(Path(".").glob("KASBINO-v0.3-*.zip"))
+          if not archives:
+              print("No ZIP file found.")
+              sys.exit(0)
+
+          archive = archives[0]
+          temp = Path("/tmp/kaspino-extract")
+          shutil.rmtree(temp, ignore_errors=True)
+          temp.mkdir()
+
+          with zipfile.ZipFile(archive) as z:
+              for name in z.namelist():
+                  p = PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit("Unsafe ZIP path: " + name)
+              z.extractall(temp)
+
+          children = list(temp.iterdir())
+          source = children[0] if (
+              len(children) == 1 and children[0].is_dir()
+          ) else temp
+
+          for item in source.iterdir():
+              if item.name in {".git", ".github", "source-archives"}:
+                  continue
+              target = Path(item.name)
+              if item.is_dir():
+                  shutil.copytree(item, target, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(item, target)
+
+          archive_dir = Path("source-archives")
+          archive_dir.mkdir(exist_ok=True)
+          shutil.move(str(archive), str(archive_dir / archive.name))
+
+          print("Kaspino extracted successfully.")
+          PY
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Kaspino project files"
+            git push
+          fi
