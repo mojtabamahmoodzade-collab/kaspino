@@ -22,7 +22,7 @@
   };
   const titles = {dashboard:'داشبورد',appointments:'مدیریت نوبت‌ها',customers:'مدیریت مشتریان',services:'خدمات سالن',payments:'ثبت و گزارش پرداخت‌ها',staff:'مدیریت کارکنان',finance:'حسابداری ماهانه',profile:'پروفایل من'};
   const money = n => new Intl.NumberFormat('fa-IR').format(Number(n || 0)) + ' تومان';
-  const faDate = value => value ? new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : '—';
+  const faDate = value => value ? new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(value)) : '—';
   const jalaliFormatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
   let selectedFinanceMonth = currentJalaliMonth();
   function jalaliParts(date){
@@ -51,13 +51,12 @@
     const [year,month,day]=gy.split('-').map(Number);
     const hour=Number(m[4]),minute=Number(m[5]);
     if(hour>23||minute>59)throw new Error('ساعت واردشده معتبر نیست.');
-    return new Date(year,month-1,day,hour,minute,0,0);
+    return new Date(gy+'T'+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':00+03:30');
   }
   function jalaliDateString(value){
     if(!value)return '—';
     const date=new Date(value.length===10?value+'T12:00:00Z':value);
-    const p=jalaliParts(date);
-    return String(p.year)+'/'+String(p.month).padStart(2,'0')+'/'+String(p.day).padStart(2,'0');
+    return new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tehran'}).format(date);
   }
   function financeMonthRange(value){
     const match=String(value||'').trim().match(/^(\d{4})[\/-](\d{1,2})$/);
