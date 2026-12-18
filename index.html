@@ -19,12 +19,21 @@
     };
   </script>
   <script>
-    // Always suppress native navigation for the login form, even if app.js loads late.
+    // Keep login on-page and report clearly if the application handler did not initialize.
+    window.__kaspinoLoginHandled = false;
     window.addEventListener('submit', function (event) {
-      if (event.target && event.target.id === 'loginForm') event.preventDefault();
+      if (!event.target || event.target.id !== 'loginForm') return;
+      event.preventDefault();
+      window.__kaspinoLoginHandled = false;
+      setTimeout(function () {
+        if (!window.__kaspinoLoginHandled) {
+          var message = document.getElementById('loginError');
+          if (message) message.textContent = 'بخش ورود برنامه بارگذاری نشده است. صفحه را با اینترنت پایدار دوباره باز کنید؛ اگر پیام تکرار شد، دسترسی مرورگر به فایل برنامه مسدود است.';
+        }
+      }, 0);
     }, true);
   </script>
-  <script defer src="src/app.js?v=16"></script>
+  <script defer src="src/app.js?v=17" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
