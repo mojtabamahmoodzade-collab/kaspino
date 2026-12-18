@@ -64,13 +64,14 @@
       <button id="guestAccessBtn" class="btn ghost full" type="button">ورود مهمان مشتری · مشاهده خدمات و دریافت نوبت</button>
       <form id="registerStaffForm" class="stack hidden">
         <h3 class="register-title">ساخت حساب کارمند</h3>
-        <p class="muted">برای ثبت‌نام، کد یک‌بارمصرفی را وارد کنید که مدیر سالن در اختیارتان گذاشته است. لینک تعیین رمز به ایمیل شما ارسال می‌شود.</p>
+        <p class="muted">برای ساخت حساب، اطلاعات زیر و کد یک‌بارمصرف مدیر سالن را وارد کنید. نیازی به ایمیل نیست.</p>
         <label>نام و نام خانوادگی<input name="full_name" type="text" required minlength="3" placeholder="نام کامل"></label>
-        <label>نام کاربری<input name="username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="فقط حروف انگلیسی و عدد"></label>
-        <label>ایمیل شخصی<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+        <label>نام کاربری<input name="username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="فقط حروف انگلیسی و عدد"></label>
         <label>عنوان شغلی<input name="job_title" type="text" placeholder="مثلاً لاین ناخن"></label>
+        <label>رمز عبور<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر"></label>
+        <label>تکرار رمز عبور<input name="password_confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کنید"></label>
         <label>کد یک‌بارمصرف مدیر<input name="code" type="text" required minlength="20" maxlength="20" autocomplete="one-time-code" placeholder="کد ۲۰ رقمی"></label>
-        <button class="btn primary full" type="submit">ارسال درخواست ثبت‌نام</button>
+        <button class="btn primary full" type="submit">ساخت حساب کارمند</button>
         <button id="cancelRegisterBtn" class="btn ghost full" type="button">بازگشت به ورود</button>
         <p id="registerError" class="error"></p>
       </form>
@@ -115,6 +116,6 @@
       <footer>KASPINO <span>•</span> سامانه مدیریت سالن زیبایی ویدا</footer>
     </main>
   </div>
-  <script src="src/app.js?v=23" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
+  <script src="src/app.js?v=24" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
 </body>
 </html>
