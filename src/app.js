@@ -5,7 +5,12 @@
     event.preventDefault();
   });
   const $ = (id) => document.getElementById(id);
-  let db, user, profile, salon, activeTab = 'dashboard';
+  let db, user, profile, salon, activeTab = 'dashboard', loggingOut = false;
+  const authStorage = {
+    getItem: key => ( $('rememberMe')?.checked ? localStorage : sessionStorage ).getItem(key),
+    setItem: (key, value) => { const keep = $('rememberMe')?.checked; (keep ? localStorage : sessionStorage).setItem(key, value); (keep ? sessionStorage : localStorage).removeItem(key); },
+    removeItem: key => { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+  };
   const titles = {dashboard:'داشبورد',appointments:'مدیریت نوبت‌ها',customers:'مدیریت مشتریان',services:'خدمات سالن',payments:'ثبت و گزارش پرداخت‌ها',staff:'مدیریت کارکنان'};
   const money = n => new Intl.NumberFormat('fa-IR').format(Number(n || 0)) + ' تومان';
   const faDate = value => value ? new Date(value).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'}) : '—';
@@ -18,8 +23,16 @@
   function tablePanel(title,headers,rows,empty='هنوز اطلاعاتی ثبت نشده است.'){return `<div class="panel"><div class="section-head"><h3>${title}</h3></div><div class="table-wrap">${rows.length?`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<div class="empty">${empty}</div>`}</div></div>`}
   async function getProfile(){const {data,error}=await db.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;const s=await db.from('salons').select('*').eq('id',profile.salon_id).single();if(s.error)throw s.error;salon=s.data;}
   function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('sideUserName').textContent=profile.full_name;$('topUserName').textContent=profile.full_name;$('sideUserRole').textContent=profile.role==='owner'?'مدیر سالن':'کارمند سالن';document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('hidden',profile.role!=='owner'));navigate('dashboard'); }
-  async function login(email,password){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await getProfile();if(!profile.is_active){await db.auth.signOut();throw new Error('حساب کاربری شما غیرفعال است.');}showApp();}
-  async function logout(){await db.auth.signOut();user=null;profile=null;salon=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginPassword').value='';}
+  async function login(email,password){loggingOut=false;const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await getProfile();if(!profile.is_active){await db.auth.signOut({scope:'local'});throw new Error('حساب کاربری شما غیرفعال است.');}showApp();}
+  async function logout(){
+    loggingOut=true;
+    user=null;profile=null;salon=null;
+    $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginPassword').value='';
+    const b=$('logoutBtn');if(b){b.disabled=true;b.textContent='در حال خروج...';}
+    try{const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;}
+    catch(error){console.error('Local sign-out:',error);authStorage.removeItem('sb-fwwsctovexpinidemszy-auth-token');}
+    finally{if(b){b.disabled=false;b.textContent='↪ خروج از حساب';}}
+  }
   function navigate(tab){if((tab==='payments'||tab==='staff')&&profile.role!=='owner')return;activeTab=tab;$('pageTitle').textContent=titles[tab];document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(tab+'Page').classList.remove('hidden');$('sidebar').classList.remove('open');loadTab(tab).catch(fail);}
   async function loadTab(tab){if(tab==='dashboard')return dashboard();if(tab==='appointments')return appointments();if(tab==='customers')return customers();if(tab==='services')return services();if(tab==='payments')return payments();if(tab==='staff')return staff();}
   async function dashboard(){const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);const [a,c,s,p]=await Promise.all([db.from('appointments').select('id,status,starts_at').gte('starts_at',today.toISOString()).lt('starts_at',tomorrow.toISOString()),db.from('customers').select('id',{count:'exact',head:true}),db.from('services').select('id',{count:'exact',head:true}),profile.role==='owner'?db.from('payments').select('amount').gte('paid_at',today.toISOString()).lt('paid_at',tomorrow.toISOString()):Promise.resolve({data:[]})]);[a,c,s,p].forEach(x=>{if(x.error)throw x.error});const rev=(p.data||[]).reduce((n,x)=>n+Number(x.amount),0);const upcoming=(a.data||[]).filter(x=>!['cancelled','no_show'].includes(x.status)).length;$('dashboardPage').innerHTML=`<div class="welcome"><h3>خوش آمدید، ${escapeHtml(profile.full_name)} 🌷</h3><p>${escapeHtml(salon.name)} · ${escapeHtml(salon.address||'')} · پنل ${profile.role==='owner'?'مدیریت':'کارکنان'}</p></div><div class="stats"><div class="stat"><span class="stat-icon">◷</span><small>نوبت‌های امروز</small><strong>${money(upcoming).replace(' تومان','')}</strong></div><div class="stat"><span class="stat-icon">♙</span><small>تعداد مشتریان</small><strong>${money(c.count||0).replace(' تومان','')}</strong></div><div class="stat"><span class="stat-icon">✧</span><small>خدمات فعال</small><strong>${money(s.count||0).replace(' تومان','')}</strong></div><div class="stat"><span class="stat-icon">ت</span><small>دریافتی امروز ${profile.role==='owner'?'':'(ویژه مدیر)'}</small><strong>${profile.role==='owner'?money(rev):'—'}</strong></div></div><div class="panel-grid"><div class="panel"><h3>دسترسی سریع</h3><p class="hint">از منوی کناری برای ثبت نوبت، افزودن مشتری و مشاهده خدمات استفاده کنید. اطلاعات به‌صورت آنلاین در پایگاه داده سالن ذخیره می‌شود.</p><div class="inline-tools"><button class="btn primary" data-go="appointments">ثبت نوبت جدید</button><button class="btn" data-go="customers">افزودن مشتری</button></div></div><div class="panel"><h3>اطلاعات سالن</h3><p class="hint">نام: ${escapeHtml(salon.name)}<br>نشانی: ${escapeHtml(salon.address||'ثبت نشده')}<br>شناسه سالن: ${escapeHtml(salon.slug)}</p></div></div>`;$('dashboardPage').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));}
@@ -65,7 +78,7 @@
     $('loginError').textContent='در حال آماده‌سازی اتصال امن...';
     if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){$('loginError').textContent='تنظیمات اتصال داخل صفحه پیدا نشد. نسخه سایت را به‌روزرسانی کنید.';return;}
     try{await loadSupabaseSdk();}catch(error){$('loginError').textContent=error.message;return;}
-    try{db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);}catch(error){$('loginError').textContent='ساخت اتصال به پایگاه داده ناموفق بود. تنظیمات اتصال را بررسی کنید.';console.error(error);return;}
+    try{db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(error){$('loginError').textContent='ساخت اتصال به پایگاه داده ناموفق بود. تنظیمات اتصال را بررسی کنید.';console.error(error);return;}
     $('loginError').textContent='';
     $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const b=e.submitter;b.disabled=true;b.textContent='در حال ورود...';try{await login($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}finally{b.disabled=false;b.textContent='ورود به پنل';}};
     $('logoutBtn').onclick=logout;
@@ -74,7 +87,7 @@
     const {data,error}=await db.auth.getSession();
     if(error){$('loginError').textContent='برقراری ارتباط با پایگاه داده ناموفق بود: '+error.message;return;}
     if(data.session){user=data.session.user;try{await getProfile();if(profile.is_active)showApp();else await logout();}catch(e){await db.auth.signOut();$('loginError').textContent='حساب شما در فهرست کاربران فعال سالن پیدا نشد. با مدیر سامانه تماس بگیرید.';}}
-    db.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT'){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}});
+    db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(!session&&loggingOut)){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');user=null;profile=null;salon=null;}});
   }
 
   document.addEventListener('DOMContentLoaded', () => {
