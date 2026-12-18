@@ -95,3 +95,5 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 
 /* Portfolio image picker */
 #portfolioForm input[type=file]{width:100%;padding:12px;border:1px dashed var(--gold);border-radius:10px;background:#151310;color:var(--text);cursor:pointer}#portfolioForm input[type=file]::file-selector-button{margin-inline-end:12px;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:#332a1d;color:var(--gold2);cursor:pointer}
+
+.notification-permission{margin-top:18px;border-color:#6b5734}.recharge-panel{margin-top:20px}.recharge-warning{display:inline-block;background:#5a211e;color:#ffd2cc;border:1px solid #a34a42;border-radius:20px;padding:7px 12px;font-weight:800;font-size:12px}.recharge-due-row td{color:#ffb4aa!important;background:#351b19}.readonly-field{padding:12px;border:1px solid var(--line);border-radius:10px;background:#100f0e;color:var(--gold2)}.recharge-panel .form-panel{margin:12px 0 18px}
