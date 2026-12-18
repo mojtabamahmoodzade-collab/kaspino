@@ -184,7 +184,7 @@
       }catch(err){toast(err.message||'ذخیره خدمت ناموفق بود.');}
     };
     form.querySelector('[type="reset"]').onclick=()=>setTimeout(resetEditor,0);
-    $('servicesPage').querySelectorAll('.edit-service').forEach(button=>button.onclick=()=>{
+    $('servicesPage').querySelectorAll('.edit-service').forEach(button=>button.onclick=async()=>{
       const item=list.find(x=>x.id===button.dataset.id);if(!item)return;
       editingId=item.id;form.elements.service_id.value=item.id;form.elements.name.value=item.name||'';form.elements.category.value=item.category||'سایر خدمات';form.elements.price.value=item.price??'';form.elements.duration_minutes.value=item.duration_minutes??'';form.elements.description.value=item.description||'';
       submit.textContent='ذخیره تغییرات';cancel.hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});
