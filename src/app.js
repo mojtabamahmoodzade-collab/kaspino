@@ -7,7 +7,7 @@
   });
   const $ = (id) => document.getElementById(id);
   let db, user, profile, salon, activeTab = 'dashboard', loggingOut = false, passwordRecovery = false;
-  const MANAGER_EMAIL = 'mojtaba.mahmoodzade@gmail.com';
+  const MANAGER_EMAIL = 'mojtaba.mahmodzade@gmail.com';
   const MANAGER_USERNAME = 'arezooashorii';
   const REMEMBER_KEY = 'kaspino-remember-session';
   const AUTH_KEY = 'sb-fwwsctovexpinidemszy-auth-token';
@@ -72,6 +72,7 @@
   function paintAvatar(url){
     const img=$('sideAvatarImg'),fallback=$('sideAvatarFallback');
     const topImg=$('topAvatarImg'),topFallback=$('topAvatarFallback');
+    if(topFallback)topFallback.textContent=(managerDisplayName()||'و').trim().slice(0,1);
     if(url){
       img.src=url;img.classList.remove('hidden');fallback.classList.add('hidden');
       if(topImg){topImg.src=url;topImg.classList.remove('hidden');}
