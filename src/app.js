@@ -150,7 +150,7 @@
     $('customersPage').querySelectorAll('.edit-customer').forEach(button=>button.onclick=()=>{
       const item=data.find(x=>x.id===button.dataset.id);if(!item)return;
       editingId=item.id;form.elements.customer_id.value=item.id;form.elements.full_name.value=item.full_name||'';form.elements.phone.value=item.phone||'';form.elements.notes.value=item.notes||'';
-      const linked=await db.from('staff_service_links').select('staff_id').eq('service_id',item.id);if(!linked.error){const ids=new Set((linked.data||[]).map(x=>x.staff_id));Array.from(form.elements.staff_ids.options).forEach(o=>o.selected=ids.has(o.value));}submit.textContent='ذخیره تغییرات';cancel.hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});
+      submit.textContent='ذخیره تغییرات';cancel.hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});
     });
     $('customersPage').querySelectorAll('.delete-customer').forEach(button=>button.onclick=async()=>{
       const item=data.find(x=>x.id===button.dataset.id);if(!item)return;
