@@ -7,7 +7,6 @@
   });
   const $ = (id) => document.getElementById(id);
   let db, user, profile, salon, activeTab = 'dashboard', loggingOut = false, passwordRecovery = false;
-  let selectedFinanceMonth = currentJalaliMonth();
   const MANAGER_EMAIL = 'mojtaba.mahmoodzade@gmail.com';
   const MANAGER_USERNAME = 'آرزو آشوری';
   const REMEMBER_KEY = 'kaspino-remember-session';
@@ -25,6 +24,7 @@
   const money = n => new Intl.NumberFormat('fa-IR').format(Number(n || 0)) + ' تومان';
   const faDate = value => value ? new Date(value).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'}) : '—';
   const jalaliFormatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+  let selectedFinanceMonth = currentJalaliMonth();
   function jalaliParts(date){
     const parts=Object.fromEntries(jalaliFormatter.formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
     return {year:parts.year,month:parts.month,day:parts.day};
