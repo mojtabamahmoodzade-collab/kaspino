@@ -8,7 +8,7 @@
   let db, user, profile, salon, activeTab = 'dashboard', loggingOut = false, passwordRecovery = false;
   let selectedFinanceMonth = currentJalaliMonth();
   const MANAGER_EMAIL = 'mojtaba.mahmoodzade@gmail.com';
-  const MANAGER_USERNAME = 'mojtaba';
+  const MANAGER_USERNAME = 'آرزو آشوری';
   const REMEMBER_KEY = 'kaspino-remember-session';
   const AUTH_KEY = 'sb-fwwsctovexpinidemszy-auth-token';
   const authStorage = {
