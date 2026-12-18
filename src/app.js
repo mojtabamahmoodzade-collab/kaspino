@@ -1,4 +1,5 @@
 (() => {
+  window.__kaspinoAppStarted = true;
   const cfg = window.VIDA_CONFIG || {};
   window.addEventListener('unhandledrejection', (event) => {
     fail(event.reason);
@@ -230,6 +231,11 @@
       catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}
       finally{if(b){b.disabled=false;b.textContent='ورود به پنل';}}
     });
+    // Make the lower login controls responsive immediately, even while the online SDK is loading.
+    $('showRegisterBtn').onclick=()=>{$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('showRegisterBtn').classList.add('hidden');$('registerStaffForm').classList.remove('hidden');$('loginError').textContent='';};
+    $('cancelRegisterBtn').onclick=()=>{$('registerStaffForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');$('showRegisterBtn').classList.remove('hidden');};
+    $('forgotPasswordBtn').onclick=async()=>{if(!db){$('loginError').textContent='اتصال هنوز آماده نشده است؛ چند لحظه صبر کنید و دوباره بزنید.';return;}const email=prompt('ایمیل حساب کاربری را وارد کنید:');if(!email)return;const b=$('forgotPasswordBtn');b.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;$('loginError').textContent='اگر ایمیل با حسابی ثبت‌شده باشد، لینک بازیابی ارسال می‌شود.';}catch(err){$('loginError').textContent=err.message||'ارسال لینک بازیابی ناموفق بود.';}finally{b.disabled=false;}};
+    $('registerStaffForm').onsubmit=e=>{e.preventDefault();$('registerError').textContent=db?'در حال آماده‌سازی فرم ثبت‌نام...':'اتصال هنوز آماده نشده است؛ چند لحظه صبر کنید و دوباره تلاش کنید.';};
     $('loginError').textContent='در حال آماده‌سازی اتصال امن...';
     if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){$('loginError').textContent='تنظیمات اتصال داخل صفحه پیدا نشد. نسخه سایت را به‌روزرسانی کنید.';return;}
     try{await loadSupabaseSdk();}catch(error){$('loginError').textContent=error.message;return;}
