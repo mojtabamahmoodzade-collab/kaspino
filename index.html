@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/style.css?v=6" />
+  <link rel="stylesheet" href="src/style.css?v=7" />
   <script>
     // Public browser configuration. Keep secret/service-role keys out of this file.
     window.VIDA_CONFIG = {
@@ -18,7 +18,7 @@
       supabasePublishableKey: "sb_publishable_TYeDs4OgmWw5PXSehFAUCg_fxsDrDj_"
     };
   </script>
-  <script defer src="src/app.js?v=6"></script>
+  <script defer src="src/app.js?v=7"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
@@ -31,12 +31,14 @@
       <h1>سامانه مدیریت سالن ویدا</h1>
       <p class="muted">برای ورود، اطلاعات حساب کاربری خود را وارد کنید.</p>
       <form id="loginForm" class="stack">
-        <label>ایمیل<input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com" required /></label>
+        <label>نام کاربری<input id="loginUsername" type="text" autocomplete="username" placeholder="نام کاربری مدیر" required /></label>
         <label>رمز عبور<input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" required /></label>
         <label class="remember-row"><input id="rememberMe" type="checkbox" /> مرا به خاطر بسپار</label>
         <button class="btn primary full" type="submit">ورود به پنل</button>
       </form>
-      <p class="login-note">ورود کارکنان و مدیر با حساب‌های جداگانه انجام می‌شود.</p>
+      <button id="forgotPasswordBtn" class="forgot-link" type="button">فراموشی رمز عبور</button>
+      <form id="passwordUpdateView" class="stack hidden"><label>رمز عبور جدید<input id="newPassword" type="password" minlength="8" required placeholder="حداقل ۸ کاراکتر"></label><button class="btn primary full" type="submit">ثبت رمز جدید</button><p id="passwordUpdateError" class="error"></p></form>
+      <p class="login-note">نام کاربری مدیر: mojtaba</p>
       <p id="loginError" class="error"></p>
     </div>
   </section>
@@ -52,6 +54,7 @@
         <button data-tab="services" class="nav-item">✧ <span>خدمات</span></button>
         <button data-tab="payments" class="nav-item owner-only">تومان <span>پرداخت‌ها</span></button>
         <button data-tab="staff" class="nav-item owner-only">♧ <span>کارکنان</span></button>
+        <button data-tab="finance" class="nav-item owner-only">▤ <span>حسابداری ماهانه</span></button>
       </nav>
       <div class="side-bottom"><div class="user-chip"><div class="avatar">V</div><div><b id="sideUserName">کاربر</b><small id="sideUserRole">کاربر سالن</small></div></div><button id="logoutBtn" class="logout">↪ خروج از حساب</button></div>
     </aside>
@@ -65,6 +68,7 @@
         <section id="servicesPage" class="page hidden"></section>
         <section id="paymentsPage" class="page hidden"></section>
         <section id="staffPage" class="page hidden"></section>
+        <section id="financePage" class="page hidden"></section>
       </div>
       <footer>KASPINO <span>•</span> سامانه مدیریت سالن زیبایی ویدا</footer>
     </main>
