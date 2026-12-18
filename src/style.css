@@ -68,3 +68,7 @@
 .guest-booking select[multiple]{min-height:110px}
 @media(max-width:850px){.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.portfolio-grid{grid-template-columns:1fr}.portfolio-card>img{height:230px}}
+
+.service-category{grid-column:1/-1;width:100%;margin-bottom:8px}
+.service-category h4{margin:8px 0;color:var(--gold2);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.service-category .guest-services{margin-top:8px}
