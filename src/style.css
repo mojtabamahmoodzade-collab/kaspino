@@ -37,3 +37,5 @@
 .profile-logout{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 .btn.danger{background:#572d29;color:#ffe0dc;border:1px solid #9a5148}
 @media(max-width:680px){.profile-layout{grid-template-columns:1fr}.profile-card{padding:22px}}
+
+.staff-status-action{margin-top:10px}.staff-status-action .btn{font-size:11px;padding:8px 11px}.staff-status-action .btn:disabled{opacity:.6;cursor:wait}
