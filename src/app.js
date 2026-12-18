@@ -219,6 +219,7 @@
     // Bind login submit before any network request so the browser never reloads
     // the page and clears the entered credentials while the SDK is loading.
     $('loginForm').addEventListener('submit',async e=>{
+      window.__kaspinoLoginHandled = true;
       e.preventDefault();
       const form=e.currentTarget;
       const b=e.submitter||form.querySelector('button[type="submit"]');
