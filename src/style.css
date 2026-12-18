@@ -39,3 +39,5 @@
 @media(max-width:680px){.profile-layout{grid-template-columns:1fr}.profile-card{padding:22px}}
 
 .staff-status-action{margin-top:10px}.staff-status-action .btn{font-size:11px;padding:8px 11px}.staff-status-action .btn:disabled{opacity:.6;cursor:wait}
+
+.top-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);box-shadow:0 0 0 2px #d8b46a18}.top-avatar-fallback{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8b6a36,#342817);border:1px solid var(--gold);color:#fff0c8;font-weight:800;font-size:15px}.top-user{gap:10px}
