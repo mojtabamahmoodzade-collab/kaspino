@@ -51,3 +51,6 @@ cross join (values
 ) as v(full_name,job_title)
 where s.slug='vida-mehran'
 on conflict (salon_id,full_name) do update set job_title=excluded.job_title;
+
+alter table public.payments add column if not exists staff_member_id uuid references public.salon_staff(id) on delete set null;
+create index if not exists payments_salon_staff_paid_at_idx on public.payments(salon_id, staff_member_id, paid_at desc);
