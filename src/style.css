@@ -72,3 +72,19 @@
 .service-category{grid-column:1/-1;width:100%;margin-bottom:8px}
 .service-category h4{margin:8px 0;color:var(--gold2);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .service-category .guest-services{margin-top:8px}
+
+
+/* Dashboard header actions, clearer profile photo, and smooth page navigation */
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.top-user{cursor:pointer;border-radius:12px;padding:4px 7px;transition:background .2s ease}
+.top-user:hover,.top-user:focus-visible{background:#332a1d;outline:none}
+.top-avatar,.top-avatar-fallback{width:44px;height:44px;flex:0 0 44px}
+.avatar-image{width:46px;height:46px;flex:0 0 46px}
+.profile-photo-wrap{width:132px;height:132px}
+.top-logout{border:1px solid #74443f;border-radius:10px;background:#572d29;color:#ffe0dc;padding:9px 13px;font-weight:700;white-space:nowrap;transition:background .2s ease,transform .2s ease}
+.top-logout:hover{background:#713a34;transform:translateY(-1px)}
+.top-logout:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.page{scroll-margin-top:96px;animation:pageIn .22s ease}
+@keyframes pageIn{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.top-actions{gap:6px}.top-logout{padding:8px 9px;font-size:11px}.top-user{gap:6px;padding:3px}.top-avatar,.top-avatar-fallback{width:39px;height:39px;flex-basis:39px}.avatar-image{width:43px;height:43px;flex-basis:43px}}
