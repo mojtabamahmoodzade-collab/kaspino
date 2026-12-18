@@ -10,3 +10,12 @@
 .remember-row input{width:17px!important;height:17px;accent-color:var(--gold);margin:0;}
 
 .forgot-link{background:none;border:0;color:var(--gold2);text-decoration:underline;margin-top:12px;padding:8px;cursor:pointer}.finance-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:15px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.finance-toolbar label{display:flex;align-items:center;gap:10px;color:var(--gold2);font-weight:700}.finance-toolbar input{background:#100f0e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.finance-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:20px}.finance-stats .stat strong{font-size:clamp(15px,2vw,22px);overflow-wrap:anywhere}.finance-stats .profit-stat{border-color:#8b6a36;background:linear-gradient(130deg,#302619,#1b1917)}.finance-forms{display:grid;grid-template-columns:1fr 1fr;gap:15px}.finance-forms .form-panel{margin-bottom:0}@media(max-width:760px){.finance-forms{grid-template-columns:1fr}.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Staff self-registration and invitation */
+.register-title{margin:8px 0 0;color:var(--gold2);text-align:center}
+#registerStaffForm{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#registerStaffForm .muted{font-size:12px;line-height:1.9}
+#registerStaffForm label{display:flex;flex-direction:column;gap:7px}
+.invite-panel{margin-top:18px}
+.invite-result{margin-top:16px;padding:16px;border:1px dashed var(--gold);border-radius:13px;background:#d8b46a0c;text-align:center}
+.invite-result strong{display:block;margin:10px 0;font:700 22px monospace;letter-spacing:2px;color:var(--gold2);overflow-wrap:anywhere}
