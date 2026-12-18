@@ -19,3 +19,21 @@
 .invite-panel{margin-top:18px}
 .invite-result{margin-top:16px;padding:16px;border:1px dashed var(--gold);border-radius:13px;background:#d8b46a0c;text-align:center}
 .invite-result strong{display:block;margin:10px 0;font:700 22px monospace;letter-spacing:2px;color:var(--gold2);overflow-wrap:anywhere}
+
+/* Profile page */
+.avatar-image{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.profile-layout{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(280px,1.2fr);gap:16px;align-items:start}
+.profile-card{text-align:center;padding:26px}
+.profile-photo-wrap{width:116px;height:116px;margin:0 auto 15px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#29231a;display:grid;place-items:center}
+.profile-photo-wrap img{width:100%;height:100%;object-fit:cover}
+.profile-photo-fallback{width:100%;height:100%;display:grid;place-items:center;color:#f5e8cb;font-size:42px;font-weight:800;background:linear-gradient(145deg,#8b6a36,#342817)}
+.profile-card h3{margin:8px 0}
+.profile-file-label{display:block;margin:18px auto 10px;max-width:220px;cursor:pointer}
+.profile-details{padding:24px}
+.profile-details h3{margin:0 0 14px}
+.profile-detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+.profile-detail-row span{color:var(--muted)}
+.profile-detail-row strong{overflow-wrap:anywhere;text-align:left}
+.profile-logout{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.btn.danger{background:#572d29;color:#ffe0dc;border:1px solid #9a5148}
+@media(max-width:680px){.profile-layout{grid-template-columns:1fr}.profile-card{padding:22px}}
