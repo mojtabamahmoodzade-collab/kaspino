@@ -33,7 +33,16 @@
       }, 0);
     }, true);
   </script>
-  <script defer src="src/app.js?v=17" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
+  <script>
+    // Detect a script that was fetched but failed to execute (for example, a syntax/runtime startup error).
+    window.setTimeout(function () {
+      if (!window.__kaspinoAppStarted) {
+        var message = document.getElementById('loginError');
+        if (message) message.textContent = 'برنامه در مرورگر اجرا نشد. احتمالاً فایل جاوااسکریپت یا حافظه موقت مرورگر مشکل دارد؛ صفحه را یک بار در مرورگر دیگری باز کنید.';
+      }
+    }, 3500);
+  </script>
+  <script defer src="src/app.js?v=18" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
