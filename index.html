@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/style.css?v=8" />
+  <link rel="stylesheet" href="src/style.css?v=9" />
   <script>
     // Public browser configuration. Keep secret/service-role keys out of this file.
     window.VIDA_CONFIG = {
@@ -18,7 +18,7 @@
       supabasePublishableKey: "sb_publishable_TYeDs4OgmWw5PXSehFAUCg_fxsDrDj_"
     };
   </script>
-  <script defer src="src/app.js?v=8"></script>
+  <script defer src="src/app.js?v=9"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
@@ -68,8 +68,9 @@
         <button data-tab="payments" class="nav-item owner-only">تومان <span>پرداخت‌ها</span></button>
         <button data-tab="staff" class="nav-item owner-only">♧ <span>کارکنان</span></button>
         <button data-tab="finance" class="nav-item owner-only">▤ <span>حسابداری ماهانه</span></button>
+        <button data-tab="profile" class="nav-item">◉ <span>پروفایل من</span></button>
       </nav>
-      <div class="side-bottom"><div class="user-chip"><div class="avatar">V</div><div><b id="sideUserName">کاربر</b><small id="sideUserRole">کاربر سالن</small></div></div><button id="logoutBtn" class="logout">↪ خروج از حساب</button></div>
+      <div class="side-bottom"><div class="user-chip"><img id="sideAvatarImg" class="avatar-image hidden" alt="عکس پروفایل" /><div id="sideAvatarFallback" class="avatar">V</div><div><b id="sideUserName">کاربر</b><small id="sideUserRole">کاربر سالن</small></div></div><button id="logoutBtn" class="logout">↪ خروج از حساب</button></div>
     </aside>
 
     <main class="main-area">
@@ -82,6 +83,7 @@
         <section id="paymentsPage" class="page hidden"></section>
         <section id="staffPage" class="page hidden"></section>
         <section id="financePage" class="page hidden"></section>
+        <section id="profilePage" class="page hidden"></section>
       </div>
       <footer>KASPINO <span>•</span> سامانه مدیریت سالن زیبایی ویدا</footer>
     </main>
