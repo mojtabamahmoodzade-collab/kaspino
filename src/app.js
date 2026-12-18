@@ -138,7 +138,7 @@
     $('logoutBtn').onclick=logout;
     $('mainNav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)navigate(b.dataset.tab);};
     $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
-    db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){passwordRecovery=true;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('passwordUpdateView').classList.remove('hidden');}if(event==='SIGNED_OUT'||(!session&&loggingOut)){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');user=null;profile=null;salon=null;}});
+    db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&location.hash.includes('type=invite'))){passwordRecovery=true;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('showRegisterBtn').classList.add('hidden');$('passwordUpdateView').classList.remove('hidden');}if(event==='SIGNED_OUT'||(!session&&loggingOut)){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');user=null;profile=null;salon=null;}});
     const {data,error}=await db.auth.getSession();
     if(error){$('loginError').textContent='برقراری ارتباط با پایگاه داده ناموفق بود: '+error.message;return;}
     if(data.session&&!passwordRecovery){
