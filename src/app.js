@@ -216,6 +216,19 @@
     throw new Error('کتابخانه اتصال آنلاین بارگذاری نشد. اینترنت یا محدودیت دسترسی به سرویس‌های خارجی را بررسی کنید. '+(lastError?.message||''));
   }
   async function init(){
+    // Bind login submit before any network request so the browser never reloads
+    // the page and clears the entered credentials while the SDK is loading.
+    $('loginForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form=e.currentTarget;
+      const b=e.submitter||form.querySelector('button[type="submit"]');
+      $('loginError').textContent='';
+      if(!db){$('loginError').textContent='اتصال هنوز آماده نشده است. چند ثانیه صبر کنید و دوباره بزنید.';return;}
+      if(b){b.disabled=true;b.textContent='در حال ورود...';}
+      try{await login($('loginUsername').value,$('loginPassword').value);}
+      catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}
+      finally{if(b){b.disabled=false;b.textContent='ورود به پنل';}}
+    });
     $('loginError').textContent='در حال آماده‌سازی اتصال امن...';
     if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){$('loginError').textContent='تنظیمات اتصال داخل صفحه پیدا نشد. نسخه سایت را به‌روزرسانی کنید.';return;}
     try{await loadSupabaseSdk();}catch(error){$('loginError').textContent=error.message;return;}
@@ -225,7 +238,7 @@
       db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     }catch(error){$('loginError').textContent='ساخت اتصال به پایگاه داده ناموفق بود. تنظیمات اتصال را بررسی کنید.';console.error(error);return;}
     $('loginError').textContent='';
-    $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const b=e.submitter;b.disabled=true;b.textContent='در حال ورود...';try{await login($('loginUsername').value,$('loginPassword').value);}catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}finally{b.disabled=false;b.textContent='ورود به پنل';}};
+    // Login handler is attached at the start of init, before network loading.
     $('forgotPasswordBtn').onclick=async()=>{const email=prompt('ایمیل حساب کاربری را وارد کنید:');if(!email)return;const b=$('forgotPasswordBtn');b.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;$('loginError').textContent='اگر ایمیل با حسابی ثبت‌شده باشد، لینک بازیابی ارسال می‌شود.';}catch(err){$('loginError').textContent=err.message||'ارسال لینک بازیابی ناموفق بود.';}finally{b.disabled=false;}};
     $('passwordUpdateView').onsubmit=async e=>{e.preventDefault();const password=$('newPassword').value;if(password.length<8){$('passwordUpdateError').textContent='رمز جدید باید حداقل ۸ کاراکتر باشد.';return;}const {error}=await db.auth.updateUser({password});if(error){$('passwordUpdateError').textContent=error.message;return;}await db.auth.signOut({scope:'local'});$('passwordUpdateView').classList.add('hidden');$('loginForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');$('showRegisterBtn').classList.remove('hidden');$('loginError').textContent='رمز عبور تغییر کرد. اکنون وارد شوید.';};
     $('showRegisterBtn').onclick=()=>{$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('showRegisterBtn').classList.add('hidden');$('registerStaffForm').classList.remove('hidden');$('loginError').textContent='';};
