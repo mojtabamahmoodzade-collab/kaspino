@@ -10,7 +10,7 @@
   const MANAGER_EMAIL = 'mojtaba.mahmoodzade@gmail.com';
   const MANAGER_USERNAME = 'mojtaba';
   const authStorage = {
-    getItem: key => ( $('rememberMe')?.checked ? localStorage : sessionStorage ).getItem(key),
+    getItem: key => localStorage.getItem(key) || sessionStorage.getItem(key),
     setItem: (key, value) => { const keep = $('rememberMe')?.checked; (keep ? localStorage : sessionStorage).setItem(key, value); (keep ? sessionStorage : localStorage).removeItem(key); },
     removeItem: key => { localStorage.removeItem(key); sessionStorage.removeItem(key); }
   };
