@@ -18,7 +18,13 @@
       supabasePublishableKey: "sb_publishable_TYeDs4OgmWw5PXSehFAUCg_fxsDrDj_"
     };
   </script>
-  <script defer src="src/app.js?v=13"></script>
+  <script>
+    // Always suppress native navigation for the login form, even if app.js loads late.
+    window.addEventListener('submit', function (event) {
+      if (event.target && event.target.id === 'loginForm') event.preventDefault();
+    }, true);
+  </script>
+  <script defer src="src/app.js?v=14"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
