@@ -109,7 +109,7 @@
     const teamRoles={'آرزو آشوری':'سالن‌دار ارشد','زهرا بهرامی':'لاین رنگ','فاطی بهرامی':'لاین ناخن','رویا شاهمحمدی':'لاین بافت'};
     const cards=data.map((x,i)=>{
       const title=teamRoles[x.full_name]||x.job_title||(x.role==='owner'?'مدیر سالن':'همکار سالن');
-      const initials=x.full_name.trim().split(/\\s+/).slice(0,2).map(v=>v[0]||'').join('');
+      const initials=x.full_name.trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('');
       const action=x.role==='staff'
         ? '<button class="btn '+(x.is_active?'danger':'primary')+' staff-status-btn" type="button" data-staff-id="'+escapeHtml(x.id)+'" data-active="'+String(x.is_active)+'">'+(x.is_active?'غیرفعال کردن حساب':'فعال‌سازی حساب')+'</button>'
         : '<small class="muted">حساب مدیر</small>';
