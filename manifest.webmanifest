@@ -1,11 +1,13 @@
 {
-  "name": "کاسبینو | مدیریت سالن ویدا",
-  "short_name": "کاسبینو",
+  "name": "KASPINO | مدیریت سالن زیبایی ویدا",
+  "short_name": "KASPINO",
   "description": "سامانه مدیریت سالن زیبایی ویدا",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#11100f",
   "theme_color": "#11100f",
   "lang": "fa",
-  "dir": "rtl"
+  "dir": "rtl",
+  "icons": [{"src":"icons/kaspino.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

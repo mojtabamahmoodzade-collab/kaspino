@@ -1,4 +1,9 @@
-# VIDA Beauty Salon — v0.2 Online
+# KASPINO — VIDA Beauty Salon
 
-Persian RTL responsive salon management web app for the existing Supabase project.
-See `README-FA.md` for setup, deployment and staff provisioning instructions.
+نسخه 0.5 پایدارتر پنل وب فارسی و واکنش‌گرا برای مدیریت سالن زیبایی ویدا.
+
+برای استقرار، محتوای پوشه را در ریشه مخزن GitHub Pages قرار دهید. فایل `index.html` پیکربندی عمومی Supabase را در خود دارد تا خطای بارگذاری `src/config.js` مانع راه‌اندازی نشود. فقط کلید Publishable در مرورگر استفاده شده است؛ کلید Secret یا Service Role نباید در فایل‌های عمومی قرار گیرد.
+
+پروژه Supabase متصل: `fwwsctovexpinidemszy`. جداول و سیاست‌های RLS در پروژه موجود هستند. تابع `create-staff` نیز در پروژه فعال است و احراز هویت مدیر را بررسی می‌کند.
+
+امکانات: ورود مدیر/کارمند، داشبورد، نوبت‌ها، مشتریان، خدمات، پرداخت‌های مدیر، نمایش تیم و ساخت حساب کارمند.

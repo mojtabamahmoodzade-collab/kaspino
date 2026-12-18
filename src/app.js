@@ -1,5 +1,9 @@
 (() => {
-  const cfg = window.VIDA_CONFIG;
+  const cfg = window.VIDA_CONFIG || {};
+  window.addEventListener('unhandledrejection', (event) => {
+    fail(event.reason);
+    event.preventDefault();
+  });
   const $ = (id) => document.getElementById(id);
   let db, user, profile, salon, activeTab = 'dashboard';
   const titles = {dashboard:'داشبورد',appointments:'مدیریت نوبت‌ها',customers:'مدیریت مشتریان',services:'خدمات سالن',payments:'ثبت و گزارش پرداخت‌ها',staff:'مدیریت کارکنان'};
@@ -34,6 +38,49 @@
     $('staffPage').innerHTML=`<section class="team-hero"><div><span class="eyebrow">VIDA BEAUTY SALON · OUR TEAM</span><h3>تیم حرفه‌ای ویدا</h3><p>همراهی تخصص، ظرافت و زیبایی در هر خدمت</p></div><div class="team-seal">V</div></section><div class="staff-grid">${cards||'<div class="panel empty">هنوز عضوی برای نمایش ثبت نشده است.</div>'}</div>`+formPanel('افزودن حساب کاربری کارمند','staffForm',fields,'ساخت حساب کارمند')+`<div class="panel"><p class="hint">برای ساخت حساب، ایمیل معتبر و رمز موقت حداقل ۸ کاراکتری وارد کنید. رمز را به‌صورت امن به کارمند تحویل دهید. ساخت حساب فقط از طریق تابع امن create-staff انجام می‌شود.</p></div>`;
     $('staffForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {data,error}=await db.functions.invoke('create-staff',{body:{email:f.get('email'),password:f.get('password'),full_name:f.get('full_name'),job_title:f.get('job_title')||null}});if(error)throw error;if(data?.error)throw new Error(data.error);toast('حساب کارمند ساخته شد.');staff().catch(fail);};
   }
-  async function init(){if(!cfg?.supabaseUrl||!cfg?.supabasePublishableKey||!window.supabase){$('loginError').textContent='پیکربندی اتصال بارگذاری نشد. اینترنت و فایل config.js را بررسی کنید.';return;}db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const b=e.submitter;b.disabled=true;b.textContent='در حال ورود...';try{await login($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}finally{b.disabled=false;b.textContent='ورود به پنل';}};$('logoutBtn').onclick=logout;$('mainNav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)navigate(b.dataset.tab);};$('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');const {data}=await db.auth.getSession();if(data.session){user=data.session.user;try{await getProfile();if(profile.is_active)showApp();else await logout();}catch(e){await db.auth.signOut();$('loginError').textContent='حساب شما در فهرست کاربران فعال سالن پیدا نشد. با مدیر سامانه تماس بگیرید.';}}db.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT'){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}});}
-  document.addEventListener('DOMContentLoaded',init);
+  async function loadSupabaseSdk(){
+    if(window.supabase?.createClient)return;
+    const sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+      'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0'
+    ];
+    let lastError;
+    for(const src of sources){
+      try{
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src=src; script.async=true;
+          const timer=setTimeout(()=>{script.remove();reject(new Error('مهلت بارگذاری کتابخانه اتصال تمام شد.'));},12000);
+          script.onload=()=>{clearTimeout(timer);window.supabase?.createClient?resolve():reject(new Error('کتابخانه بارگذاری شد اما قابل استفاده نیست.'));};
+          script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('دسترسی به منبع کتابخانه ممکن نشد.'));};
+          document.head.appendChild(script);
+        });
+        return;
+      }catch(error){lastError=error;}
+    }
+    throw new Error('کتابخانه اتصال آنلاین بارگذاری نشد. اینترنت یا محدودیت دسترسی به سرویس‌های خارجی را بررسی کنید. '+(lastError?.message||''));
+  }
+  async function init(){
+    $('loginError').textContent='در حال آماده‌سازی اتصال امن...';
+    if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){$('loginError').textContent='تنظیمات اتصال داخل صفحه پیدا نشد. نسخه سایت را به‌روزرسانی کنید.';return;}
+    try{await loadSupabaseSdk();}catch(error){$('loginError').textContent=error.message;return;}
+    try{db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);}catch(error){$('loginError').textContent='ساخت اتصال به پایگاه داده ناموفق بود. تنظیمات اتصال را بررسی کنید.';console.error(error);return;}
+    $('loginError').textContent='';
+    $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const b=e.submitter;b.disabled=true;b.textContent='در حال ورود...';try{await login($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){$('loginError').textContent=err.message||'ورود ناموفق بود.';}finally{b.disabled=false;b.textContent='ورود به پنل';}};
+    $('logoutBtn').onclick=logout;
+    $('mainNav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)navigate(b.dataset.tab);};
+    $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
+    const {data,error}=await db.auth.getSession();
+    if(error){$('loginError').textContent='برقراری ارتباط با پایگاه داده ناموفق بود: '+error.message;return;}
+    if(data.session){user=data.session.user;try{await getProfile();if(profile.is_active)showApp();else await logout();}catch(e){await db.auth.signOut();$('loginError').textContent='حساب شما در فهرست کاربران فعال سالن پیدا نشد. با مدیر سامانه تماس بگیرید.';}}
+    db.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT'){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}});
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    init().catch((error) => {
+      console.error('KASPINO initialization failed:', error);
+      $('loginError').textContent = error?.message || 'راه‌اندازی برنامه ناموفق بود. صفحه را دوباره بارگذاری کنید.';
+    });
+  });
 })();

@@ -4,23 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#11100f" />
-  <title>KASBINO | مدیریت سالن زیبایی ویدا</title>
+  <meta name="description" content="KASPINO؛ سامانه هوشمند مدیریت سالن زیبایی ویدا" />
+  <title>KASPINO | سامانه مدیریت سالن ویدا</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="src/style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script defer src="src/config.js"></script>
-  <script defer src="src/app.js"></script>
+  <script>
+    // Public browser configuration. Keep secret/service-role keys out of this file.
+    window.VIDA_CONFIG = {
+      supabaseUrl: "https://fwwsctovexpinidemszy.supabase.co",
+      supabasePublishableKey: "sb_publishable_TYeDs4OgmWw5PXSehFAUCg_fxsDrDj_"
+    };
+  </script>
+  <script defer src="src/app.js?v=5"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
   <section id="loginView" class="login-wrap">
     <div class="login-card">
-      <div class="brand-mark">V</div>
-      <div class="brand-name">VIDA</div>
-      <div class="brand-sub">BEAUTY SALON</div>
+      <div class="brand-mark">K</div>
+      <div class="brand-name">KASPINO</div>
+      <div class="brand-sub">VIDA BEAUTY SALON</div>
       <div class="gold-line"></div>
       <h1>سامانه مدیریت سالن ویدا</h1>
       <p class="muted">برای ورود، اطلاعات حساب کاربری خود را وارد کنید.</p>
@@ -36,7 +42,7 @@
 
   <div id="appView" class="app-shell hidden">
     <aside class="sidebar" id="sidebar">
-      <div class="side-brand"><div class="brand-mark small">V</div><div><b>VIDA</b><small>BEAUTY SALON</small></div></div>
+      <div class="side-brand"><div class="brand-mark small">K</div><div><b>KASPINO</b><small>VIDA BEAUTY SALON</small></div></div>
       <div class="salon-label">پنل مدیریت سالن</div>
       <nav id="mainNav" class="nav-list">
         <button data-tab="dashboard" class="nav-item active">▦ <span>داشبورد</span></button>
@@ -59,7 +65,7 @@
         <section id="paymentsPage" class="page hidden"></section>
         <section id="staffPage" class="page hidden"></section>
       </div>
-      <footer>VIDA BEAUTY SALON <span>•</span> سامانه مدیریت داخلی سالن</footer>
+      <footer>KASPINO <span>•</span> سامانه مدیریت سالن زیبایی ویدا</footer>
     </main>
   </div>
 </body>
