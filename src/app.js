@@ -45,7 +45,7 @@
   }
   function parseJalaliDateTime(value){
     const normalized=String(value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const m=normalized.trim().match(/^(\\d{4})[\\/-](\\d{1,2})[\\/-](\\d{1,2})[ T]+(\\d{1,2}):(\\d{2})$/);
+    const m=normalized.trim().match(/^([0-9]{4})[-/]([0-9]{1,2})[-/]([0-9]{1,2})[ T]+([0-9]{1,2}):([0-9]{2})$/);
     if(!m)throw new Error('تاریخ و ساعت را به شکل ۱۴۰۵/۰۹/۲۷ ۱۵:۳۰ وارد کنید.');
     const gy=jalaliToGregorian(Number(m[1]),Number(m[2]),Number(m[3]));
     const [year,month,day]=gy.split('-').map(Number);
