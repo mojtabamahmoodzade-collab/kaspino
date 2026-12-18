@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/style.css?v=7" />
+  <link rel="stylesheet" href="src/style.css?v=8" />
   <script>
     // Public browser configuration. Keep secret/service-role keys out of this file.
     window.VIDA_CONFIG = {
@@ -18,7 +18,7 @@
       supabasePublishableKey: "sb_publishable_TYeDs4OgmWw5PXSehFAUCg_fxsDrDj_"
     };
   </script>
-  <script defer src="src/app.js?v=7"></script>
+  <script defer src="src/app.js?v=8"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
@@ -35,6 +35,19 @@
         <label>رمز عبور<input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" required /></label>
         <label class="remember-row"><input id="rememberMe" type="checkbox" /> مرا به خاطر بسپار</label>
         <button class="btn primary full" type="submit">ورود به پنل</button>
+      </form>
+      <button id="showRegisterBtn" class="forgot-link" type="button">ثبت‌نام کارمند با کد مدیر</button>
+      <form id="registerStaffForm" class="stack hidden">
+        <h3 class="register-title">ساخت حساب کارمند</h3>
+        <p class="muted">برای ثبت‌نام، کد یک‌بارمصرفی را وارد کنید که مدیر سالن در اختیارتان گذاشته است. لینک تعیین رمز به ایمیل شما ارسال می‌شود.</p>
+        <label>نام و نام خانوادگی<input name="full_name" type="text" required minlength="3" placeholder="نام کامل"></label>
+        <label>نام کاربری<input name="username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="فقط حروف انگلیسی و عدد"></label>
+        <label>ایمیل شخصی<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+        <label>عنوان شغلی<input name="job_title" type="text" placeholder="مثلاً لاین ناخن"></label>
+        <label>کد یک‌بارمصرف مدیر<input name="code" type="text" required minlength="20" maxlength="20" autocomplete="one-time-code" placeholder="کد ۲۰ رقمی"></label>
+        <button class="btn primary full" type="submit">ارسال درخواست ثبت‌نام</button>
+        <button id="cancelRegisterBtn" class="btn ghost full" type="button">بازگشت به ورود</button>
+        <p id="registerError" class="error"></p>
       </form>
       <button id="forgotPasswordBtn" class="forgot-link" type="button">فراموشی رمز عبور</button>
       <form id="passwordUpdateView" class="stack hidden"><label>رمز عبور جدید<input id="newPassword" type="password" minlength="8" required placeholder="حداقل ۸ کاراکتر"></label><button class="btn primary full" type="submit">ثبت رمز جدید</button><p id="passwordUpdateError" class="error"></p></form>
