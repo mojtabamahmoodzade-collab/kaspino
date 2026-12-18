@@ -107,9 +107,48 @@
     const {data,error}=await db.from('profiles').select('id,full_name,username,role,job_title,is_active,created_at').eq('salon_id',profile.salon_id).order('created_at');
     if(error)throw error;
     const teamRoles={'آرزو آشوری':'سالن‌دار ارشد','زهرا بهرامی':'لاین رنگ','فاطی بهرامی':'لاین ناخن','رویا شاهمحمدی':'لاین بافت'};
-    const cards=data.map((x,i)=>{const title=teamRoles[x.full_name]||x.job_title||(x.role==='owner'?'مدیر سالن':'همکار سالن');const initials=x.full_name.trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('');return `<article class="staff-card"><div class="staff-avatar">${escapeHtml(initials)}</div><div class="staff-info"><h4>${escapeHtml(x.full_name)}</h4><p>${escapeHtml(title)}</p><small class="muted">${x.username?'@'+escapeHtml(x.username):'مدیر سامانه'}</small><br><span class="status ${x.is_active?'completed':'cancelled'}">${x.is_active?'فعال':'غیرفعال'}</span></div><div class="staff-number">${String(i+1).padStart(2,'0')}</div></article>`;}).join('');
-    $('staffPage').innerHTML=`<section class="team-hero"><div><span class="eyebrow">VIDA BEAUTY SALON · OUR TEAM</span><h3>تیم حرفه‌ای ویدا</h3><p>همراهی تخصص، ظرافت و زیبایی در هر خدمت</p></div><div class="team-seal">V</div></section><div class="staff-grid">${cards||'<div class="panel empty">هنوز عضوی برای نمایش ثبت نشده است.</div>'}</div><div class="panel invite-panel"><h3>دعوت کارمند جدید</h3><p class="hint">مدیر یک کد یک‌بارمصرف با اعتبار ۴۸ ساعت می‌سازد و آن را فقط در اختیار کارمند موردنظر قرار می‌دهد.</p><button id="createInviteBtn" class="btn primary" type="button">ساخت کد ثبت‌نام</button><div id="inviteResult" class="invite-result hidden"></div></div>`;
-    $('createInviteBtn').onclick=async()=>{const b=$('createInviteBtn');b.disabled=true;b.textContent='در حال ساخت کد...';try{const {data,error}=await db.functions.invoke('create-staff-invite',{body:{}});if(error)throw error;if(data?.error)throw new Error(data.error);$('inviteResult').classList.remove('hidden');$('inviteResult').innerHTML='<p>کد ثبت‌نام (فقط یک‌بار قابل استفاده):</p><strong dir="ltr">'+escapeHtml(data.code)+'</strong><p class="hint">اعتبار کد: ۴۸ ساعت</p><button id="copyInviteBtn" class="btn ghost" type="button">کپی کد</button>';$('copyInviteBtn').onclick=async()=>{await navigator.clipboard.writeText(data.code);toast('کد کپی شد.');};}catch(err){toast(err.message||'ساخت کد انجام نشد.');}finally{b.disabled=false;b.textContent='ساخت کد ثبت‌نام';}};
+    const cards=data.map((x,i)=>{
+      const title=teamRoles[x.full_name]||x.job_title||(x.role==='owner'?'مدیر سالن':'همکار سالن');
+      const initials=x.full_name.trim().split(/\\s+/).slice(0,2).map(v=>v[0]||'').join('');
+      const action=x.role==='staff'
+        ? '<button class="btn '+(x.is_active?'danger':'primary')+' staff-status-btn" type="button" data-staff-id="'+escapeHtml(x.id)+'" data-active="'+String(x.is_active)+'">'+(x.is_active?'غیرفعال کردن حساب':'فعال‌سازی حساب')+'</button>'
+        : '<small class="muted">حساب مدیر</small>';
+      return '<article class="staff-card"><div class="staff-avatar">'+escapeHtml(initials)+'</div><div class="staff-info"><h4>'+escapeHtml(x.full_name)+'</h4><p>'+escapeHtml(title)+'</p><small class="muted">'+(x.username?'@'+escapeHtml(x.username):'مدیر سامانه')+'</small><br><span class="status '+(x.is_active?'completed':'cancelled')+'">'+(x.is_active?'فعال':'غیرفعال')+'</span><div class="staff-status-action">'+action+'</div></div><div class="staff-number">'+String(i+1).padStart(2,'0')+'</div></article>';
+    }).join('');
+    $('staffPage').innerHTML='<section class="team-hero"><div><span class="eyebrow">VIDA BEAUTY SALON · OUR TEAM</span><h3>تیم حرفه‌ای ویدا</h3><p>همراهی تخصص، ظرافت و زیبایی در هر خدمت</p></div><div class="team-seal">V</div></section><div class="staff-grid">'+(cards||'<div class="panel empty">هنوز عضوی برای نمایش ثبت نشده است.</div>')+'</div><div class="panel invite-panel"><h3>دعوت کارمند جدید</h3><p class="hint">مدیر یک کد یک‌بارمصرف با اعتبار ۴۸ ساعت می‌سازد و آن را فقط در اختیار کارمند موردنظر قرار می‌دهد.</p><button id="createInviteBtn" class="btn primary" type="button">ساخت کد ثبت‌نام</button><div id="inviteResult" class="invite-result hidden"></div></div>';
+    document.querySelectorAll('.staff-status-btn').forEach(button=>{
+      button.onclick=async()=>{
+        const staffId=button.dataset.staffId;
+        const nextActive=button.dataset.active!=='true';
+        const action=nextActive?'فعال شود':'غیرفعال شود';
+        if(!confirm('حساب این کارمند '+action+'؟'))return;
+        button.disabled=true;
+        const oldText=button.textContent;
+        button.textContent='در حال ذخیره...';
+        try{
+          const {data:result,error:invokeError}=await db.functions.invoke('set-staff-status',{body:{staff_id:staffId,is_active:nextActive}});
+          if(invokeError)throw invokeError;
+          if(result?.error)throw new Error(result.error);
+          toast(nextActive?'حساب کارمند فعال شد.':'حساب کارمند غیرفعال شد.');
+          await staff();
+        }catch(err){
+          toast(err.message||'تغییر وضعیت حساب انجام نشد.');
+          button.disabled=false;
+          button.textContent=oldText;
+        }
+      };
+    });
+    $('createInviteBtn').onclick=async()=>{
+      const b=$('createInviteBtn');b.disabled=true;b.textContent='در حال ساخت کد...';
+      try{
+        const {data,error}=await db.functions.invoke('create-staff-invite',{body:{}});
+        if(error)throw error;if(data?.error)throw new Error(data.error);
+        $('inviteResult').classList.remove('hidden');
+        $('inviteResult').innerHTML='<p>کد ثبت‌نام (فقط یک‌بار قابل استفاده):</p><strong dir="ltr">'+escapeHtml(data.code)+'</strong><p class="hint">اعتبار کد: ۴۸ ساعت</p><button id="copyInviteBtn" class="btn ghost" type="button">کپی کد</button>';
+        $('copyInviteBtn').onclick=async()=>{await navigator.clipboard.writeText(data.code);toast('کد کپی شد.');};
+      }catch(err){toast(err.message||'ساخت کد انجام نشد.');}
+      finally{b.disabled=false;b.textContent='ساخت کد ثبت‌نام';}
+    };
   }
   async function profilePage(){
     const currentAvatar=profile.avatar_url||'';
