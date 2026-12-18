@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/style.css?v=10" />
+  <link rel="stylesheet" href="src/style.css?v=11" />
   <script>
     // Public browser configuration. Keep secret/service-role keys out of this file.
     window.VIDA_CONFIG = {
@@ -61,6 +61,7 @@
         <button class="btn primary full" type="submit">ورود به پنل</button>
       </form>
       <button id="showRegisterBtn" class="forgot-link" type="button">ثبت‌نام کارمند با کد مدیر</button>
+      <button id="guestAccessBtn" class="btn ghost full" type="button">ورود مهمان مشتری · مشاهده خدمات و دریافت نوبت</button>
       <form id="registerStaffForm" class="stack hidden">
         <h3 class="register-title">ساخت حساب کارمند</h3>
         <p class="muted">برای ثبت‌نام، کد یک‌بارمصرفی را وارد کنید که مدیر سالن در اختیارتان گذاشته است. لینک تعیین رمز به ایمیل شما ارسال می‌شود.</p>
@@ -79,6 +80,8 @@
       <p id="loginError" class="error"></p>
     </div>
   </section>
+
+  <section id="guestView" class="login-wrap hidden"><div class="login-card guest-card"><div class="brand-mark">V</div><div class="brand-name">VIDA</div><div class="brand-sub">BEAUTY SALON</div><div class="gold-line"></div><h1>پنل مهمان مشتری</h1><p class="muted">فقط مشاهده خدمات و قیمت‌ها و ارسال درخواست نوبت</p><button id="guestBackBtn" class="btn ghost full" type="button">بازگشت به صفحه ورود</button><div id="guestContent" class="guest-content"></div></div></section>
 
   <div id="appView" class="app-shell hidden">
     <aside class="sidebar" id="sidebar">
@@ -112,6 +115,6 @@
       <footer>KASPINO <span>•</span> سامانه مدیریت سالن زیبایی ویدا</footer>
     </main>
   </div>
-  <script src="src/app.js?v=21" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
+  <script src="src/app.js?v=22" onerror="document.getElementById('loginError').textContent='فایل اصلی برنامه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به GitHub Pages را بررسی کنید.'"></script>
 </body>
 </html>
