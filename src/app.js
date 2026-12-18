@@ -112,7 +112,7 @@
     staffNotificationChannel=db.channel('vida-staff-notifications-'+user.id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'staff_notifications',filter:'recipient_profile_id=eq.'+user.id},payload=>{
         const row=payload.new||{};toast(row.body||row.title||'نوبت جدید برای شما ثبت شد.');
-        if(Notification.permission==='granted')showDeviceNotification(row.title||'رزرو جدید',row.body||'برای شما نوبت جدید ثبت شده است.');
+        if('Notification' in window&&Notification.permission==='granted')showDeviceNotification(row.title||'رزرو جدید',row.body||'برای شما نوبت جدید ثبت شده است.');
         if(activeTab==='dashboard')dashboard().catch(fail);
       }).subscribe();
   }
