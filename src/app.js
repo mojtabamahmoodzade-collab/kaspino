@@ -266,10 +266,16 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  const startKaspino = () => {
     init().catch((error) => {
       console.error('KASPINO initialization failed:', error);
-      $('loginError').textContent = error?.message || 'راه‌اندازی برنامه ناموفق بود. صفحه را دوباره بارگذاری کنید.';
+      const message = $('loginError');
+      if (message) message.textContent = error?.message || 'راه‌اندازی برنامه ناموفق بود. صفحه را دوباره بارگذاری کنید.';
     });
-  });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startKaspino, { once: true });
+  } else {
+    startKaspino();
+  }
 })();
