@@ -125,7 +125,7 @@
       tablePanel('فهرست مشتریان',['نام مشتری','شماره تماس','تاریخ ثبت','یادداشت','عملیات'],rows);
     const form=$('customerForm'),submit=form.querySelector('button[type="submit"]');
     let editingId=null;
-    const resetEditor=()=>{editingId=null;form.reset();form.elements.customer_id.value='';submit.textContent='ثبت مشتری';const cancel=form.querySelector('[data-cancel-edit]');if(cancel)cancel.remove();};
+    const resetEditor=()=>{editingId=null;form.reset();form.elements.customer_id.value='';submit.textContent='ثبت مشتری';cancel.hidden=true;};
     const cancel=document.createElement('button');cancel.type='button';cancel.className='btn ghost';cancel.dataset.cancelEdit='1';cancel.textContent='لغو ویرایش';cancel.hidden=true;form.querySelector('.form-actions').appendChild(cancel);cancel.onclick=resetEditor;
     form.onsubmit=async e=>{
       e.preventDefault();
