@@ -226,3 +226,11 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .nav-item:active{transform:translateY(2px);box-shadow:0 2px 0 #0c0a09,0 4px 8px #0005}
 .nav-item:focus-visible{outline:2px solid #f0d99e;outline-offset:3px}
 @media(max-width:850px){.sidebar{box-shadow:12px 0 35px #0009}.nav-item{min-height:46px}}
+
+
+/* Multi-select working weekdays */
+.weekday-multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:9px}
+.weekday-multi label,.day-select-all{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid rgba(184,145,70,.3);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,241,229,.92));cursor:pointer;font-weight:600}
+.weekday-multi input,.day-select-all input{width:18px;height:18px;accent-color:#b58a3b;flex:0 0 auto}
+.weekday-multi label:has(input:checked),.day-select-all:has(input:checked){border-color:#b58a3b;background:rgba(207,174,111,.18);box-shadow:inset 0 1px 3px rgba(80,55,18,.08)}
+.field-label{display:block;font-weight:700;margin-bottom:4px}
