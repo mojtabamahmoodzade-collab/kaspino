@@ -214,3 +214,15 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .lux-menu-card.active{border-color:#e4c47f;background:linear-gradient(145deg,#4a3822,#2a211a);box-shadow:0 0 0 1px #d8b46a33,0 7px 0 #100d0b,0 14px 25px #0006}
 @media(max-width:1100px){.lux-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.lux-menu-shell{padding:13px;border-radius:17px}.lux-menu-head{align-items:flex-start;flex-direction:column}.lux-dropdown{width:100%}.lux-dropdown summary{justify-content:space-between}.lux-dropdown-list{left:0;right:0}.lux-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lux-menu-card{min-height:100px;padding:10px 6px}.lux-menu-card small{font-size:9px}}
+
+
+/* Restyle the ORIGINAL sidebar navigation as sculpted 3D tiles */
+.sidebar{background:radial-gradient(ellipse at 30% 0%,#b48a4b18,transparent 35%),linear-gradient(160deg,#211b20,#151310 70%,#201a18);border-left:1px solid #80653b}
+.salon-label{color:#c4a66c;letter-spacing:.3px}
+.nav-list{gap:11px;padding:4px 2px}
+.nav-item{position:relative;min-height:48px;padding:12px 14px;border:1px solid #57452e;border-radius:13px;background:linear-gradient(145deg,#382c21,#211b18 65%,#29212a);color:#e6d8bd;box-shadow:0 5px 0 #0c0a09,0 9px 16px #0005,inset 0 1px #ffffff18;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.nav-item span{font-weight:650}
+.nav-item.active,.nav-item:hover{background:linear-gradient(145deg,#594327,#2b2118 70%,#34263b);border-color:#d3ad68;color:#ffe7b0;box-shadow:0 7px 0 #0c0a09,0 13px 22px #0007,0 0 17px #d8b46a18,inset 0 1px #fff3;transform:translateY(-2px)}
+.nav-item:active{transform:translateY(2px);box-shadow:0 2px 0 #0c0a09,0 4px 8px #0005}
+.nav-item:focus-visible{outline:2px solid #f0d99e;outline-offset:3px}
+@media(max-width:850px){.sidebar{box-shadow:12px 0 35px #0009}.nav-item{min-height:46px}}
