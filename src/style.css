@@ -101,3 +101,67 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 /* Header logout is available for owners and every staff account. */
 .top-logout{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;pointer-events:auto!important;cursor:pointer;z-index:5}
 #dashboardPage [data-go]{cursor:pointer;pointer-events:auto;position:relative;z-index:1}
+
+/* Guest multi-step booking flow */
+.guest-wizard{max-width:980px;margin:0 auto;padding:4px 0 28px}
+.guest-wizard-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.guest-wizard-brand{display:grid;text-align:left;gap:2px;color:var(--gold2);letter-spacing:2px;font-weight:900}
+.guest-wizard-brand small{font-size:10px;letter-spacing:0;color:var(--muted);font-weight:500}
+.guest-wizard-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 24px}
+.guest-wizard-progress span{height:5px;border-radius:20px;background:var(--line)}
+.guest-wizard-progress span.active{background:var(--gold)}
+.guest-wizard-title{margin:0 0 18px}
+.guest-wizard-title small{color:var(--gold2);font-size:11px}
+.guest-wizard-title h2{margin:5px 0;color:var(--text);font-size:22px}
+.guest-wizard-title p{margin:0;color:var(--muted);font-size:13px}
+.guest-main-categories,.guest-choice-list{display:grid;gap:10px}
+.guest-main-category,.guest-choice-card,.guest-service-option{width:100%;display:flex;align-items:center;gap:14px;text-align:right;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.guest-main-category:hover,.guest-choice-card:not(:disabled):hover,.guest-service-option:not(:disabled):hover{border-color:var(--gold);transform:translateY(-1px);background:#211b14}
+.guest-main-icon{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:13px;background:#302719;color:var(--gold2);font-size:23px}
+.guest-main-copy,.guest-choice-copy,.guest-service-option-copy{display:grid;gap:5px;flex:1;min-width:0}
+.guest-main-copy b,.guest-choice-copy b,.guest-service-option-copy b{font-size:15px;color:var(--text)}
+.guest-main-copy small,.guest-choice-copy small,.guest-service-option-copy small{font-size:11px;color:var(--muted);line-height:1.6}
+.guest-main-arrow{color:var(--gold2);font-size:20px}
+.guest-choice-avatar{width:46px;height:46px;display:grid;place-items:center;flex:0 0 46px;border-radius:50%;background:#302719;color:var(--gold2);font-weight:900;font-size:19px}
+.guest-choice-status,.guest-service-option-action{font-size:11px;color:var(--gold2);white-space:nowrap}
+.guest-choice-card.unavailable,.guest-service-option.unavailable{opacity:.55;cursor:not-allowed}
+.guest-service-option{align-items:flex-start}
+.guest-service-option-copy small:nth-child(3){color:var(--gold2);font-weight:800}
+.guest-selected-service{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.guest-selected-service>div{display:grid;gap:5px;padding:9px}
+.guest-selected-service small{font-size:11px;color:var(--muted)}
+.guest-selected-service b,.guest-selected-service strong{color:var(--gold2);font-size:13px}
+.guest-works-section{margin:22px 0}
+.guest-works-section h3{margin:0 0 12px;color:var(--gold2)}
+.guest-work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guest-work-card{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.guest-work-card img{width:100%;height:220px;object-fit:cover;display:block;background:#171411}
+.guest-work-card>div{padding:12px;display:grid;gap:7px}
+.guest-work-card b{color:var(--gold2)}
+.guest-work-card p,.guest-work-card small{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.guest-next-booking{width:100%;margin-top:8px}
+.guest-booking-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}
+.guest-calendar-wrap,.guest-final-form{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.guest-calendar-wrap h3,.guest-final-form h3{margin:0 0 13px;color:var(--gold2)}
+.guest-calendar{border:1px solid var(--line);border-radius:12px;padding:10px;background:#151310}
+.guest-calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.guest-calendar-head b{color:var(--gold2);font-size:13px}
+.guest-calendar-head button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#272016;color:var(--gold2);font-size:22px;cursor:pointer}
+.guest-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.guest-calendar-weekday{padding:6px 0;color:var(--muted);font-size:10px}
+.guest-calendar-empty{min-height:37px}
+.guest-calendar-day{min-height:37px;border:1px solid transparent;border-radius:8px;background:#211c15;color:var(--text);font-size:12px;cursor:pointer}
+.guest-calendar-day:hover:not(:disabled),.guest-calendar-day.selected{border-color:var(--gold);background:#47351c;color:#fff}
+.guest-calendar-day:disabled{opacity:.25;cursor:not-allowed}
+.guest-selected-date{margin:12px 0;color:var(--gold2);font-size:12px;min-height:22px}
+.guest-final-form{display:grid;gap:12px}
+.guest-final-form .field{margin:0}
+.guest-final-form textarea{width:100%;resize:vertical}
+.guest-final-form button{width:100%;margin-top:4px}
+.guest-booking-success{padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center}
+.guest-booking-success strong{color:var(--gold2)}
+.guest-booking-success p{color:var(--muted)}
+.guest-wizard-contact{margin-top:22px;text-align:center;color:var(--muted);font-size:11px}
+.guest-wizard-contact a{color:var(--gold2);font-weight:800;text-decoration:none}
+@media(max-width:700px){.guest-booking-layout{grid-template-columns:1fr}.guest-work-grid{grid-template-columns:1fr}.guest-work-card img{height:240px}}
+@media(max-width:480px){.guest-wizard-title h2{font-size:19px}.guest-main-category,.guest-choice-card,.guest-service-option{padding:12px;gap:10px}.guest-choice-status,.guest-service-option-action{font-size:9px;white-space:normal;text-align:left}.guest-selected-service{grid-template-columns:1fr 1fr}.guest-calendar-grid{gap:3px}.guest-calendar-day{min-height:34px}.guest-calendar-weekday{font-size:9px}}
