@@ -485,7 +485,7 @@
       const current=jalaliParts(new Date());
       let step=0,selectedGroup=null,selectedStaff=null,selectedService=null;
       let calendarYear=current.year,calendarMonth=current.month,selectedIso='',selectedJalali='',selectedSlot='';
-      let slotOptions=[],slotLoading=false,bookingMessage='';
+      let slotOptions=[],slotLoading=false,bookingMessage='',monthSlots=[],monthLoaded=false,monthLoading=false;
       const bookingForm={customer_name:'',phone:'',message:''};
       const priceText=x=>x.price_text?escapeHtml(x.price_text):(Number(x.price)>0?money(x.price):'جهت قیمت تماس بگیرید');
       const groupRows=g=>catalog.filter(x=>g.keys.includes(x.category));
@@ -553,38 +553,40 @@
         for(let i=0;i<offset;i++)days+='<span class="guest-calendar-empty"></span>';
         for(let d=1;d<=info.days;d++){
           const iso=jalaliToGregorian(calendarYear,calendarMonth,d);
-          const disabled=iso<todayIso||iso>maxIso;
-          days+='<button type="button" class="guest-calendar-day '+(iso===selectedIso?'selected':'')+'" data-day="'+iso+'" '+(disabled?'disabled':'')+'>'+d+'</button>';
+          const rows=monthSlots.filter(x=>String(x.day_date)===iso);
+          const free=rows.filter(x=>x.is_available).length;
+          const state=!monthLoaded?'loading':(!rows.length?'closed':(free?'available':'full'));
+          const disabled=iso<todayIso||iso>maxIso||state==='closed'||state==='loading';
+          days+='<button type="button" title="'+(state==='available'?free+' ساعت آزاد':state==='full'?'ظرفیت تکمیل شده':state==='closed'?'تعطیل':'در حال بررسی')+'" class="guest-calendar-day '+state+' '+(iso===selectedIso?'selected':'')+'" data-day="'+iso+'" '+(disabled?'disabled':'')+'>'+d+'</button>';
         }
-        return '<div class="guest-calendar"><div class="guest-calendar-head"><button type="button" data-month="-1" aria-label="ماه قبل">‹</button><b>'+monthNames[calendarMonth-1]+' '+calendarYear+'</b><button type="button" data-month="1" aria-label="ماه بعد">›</button></div><div class="guest-calendar-grid">'+days+'</div></div>';
+        return '<div class="guest-calendar"><div class="guest-calendar-head"><button type="button" data-month="-1" aria-label="ماه قبل">‹</button><b>'+monthNames[calendarMonth-1]+' '+calendarYear+'</b><button type="button" data-month="1" aria-label="ماه بعد">›</button></div><div class="guest-calendar-grid">'+days+'</div><div class="guest-calendar-legend"><span><i class="free"></i> روز دارای ساعت خالی</span><span><i class="full"></i> تکمیل ظرفیت</span><span><i class="closed"></i> تعطیل</span></div></div>';
       }
       function renderBooking(){
         step=4;
         const dateText=selectedIso?selectedJalali+' · '+new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'Asia/Tehran'}).format(new Date(selectedIso+'T12:00:00+03:30')):'ابتدا روز موردنظر را از تقویم انتخاب کنید.';
-        const slots=slotOptions.map(x=>'<option value="'+escapeHtml(x.slot_start)+'" '+(selectedSlot===x.slot_start?'selected':'')+'>'+new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(x.slot_start))+'</option>').join('');
-        const form='<div class="guest-booking-layout"><div class="guest-calendar-wrap"><h3>تاریخ رزرو شمسی</h3>'+calendarMarkup()+'<p class="guest-selected-date">'+dateText+'</p><div class="field"><label>ساعت‌های آزاد<select id="guestSlotSelect" '+(!slotOptions.length?'disabled':'')+'><option value="">'+(slotLoading?'در حال دریافت ساعت‌ها...':'انتخاب ساعت آزاد')+'</option>'+slots+'</select></label></div><p class="hint">'+escapeHtml(bookingMessage)+'</p></div><form id="guestFinalBookingForm" class="guest-final-form"><h3>اطلاعات مشتری</h3><div class="field"><label>نام و نام خانوادگی<input name="customer_name" required minlength="2" maxlength="100" value="'+escapeHtml(bookingForm.customer_name)+'"></label></div><div class="field"><label>شماره تماس<input name="phone" type="tel" required inputmode="tel" maxlength="15" placeholder="09xxxxxxxxx" value="'+escapeHtml(bookingForm.phone)+'"></label></div><div class="field"><label>پیام برای متخصص<textarea name="message" maxlength="500" rows="4" placeholder="اگر توضیحی درباره درخواست خود دارید اینجا بنویسید...">'+escapeHtml(bookingForm.message)+'</textarea></label></div><button type="submit" class="btn primary" '+(!selectedSlot?'disabled':'')+'>ثبت درخواست رزرو</button></form></div>';
-        host.innerHTML=shell('انتخاب روز و ساعت','روزهای هفته و تاریخ شمسی را انتخاب کنید؛ سپس اطلاعات تماس و پیام خود را ثبت کنید.',form);
-        host.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>{let m=calendarMonth+Number(b.dataset.month),y=calendarYear;if(m<1){m=12;y--;}if(m>12){m=1;y++;}calendarMonth=m;calendarYear=y;selectedIso='';selectedJalali='';selectedSlot='';slotOptions=[];bookingMessage='';renderBooking();});
+        const slots=slotOptions.map(x=>{
+          const time=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(x.slot_start));
+          return '<button type="button" class="guest-time-slot '+(x.is_available?'free':'booked')+' '+(selectedSlot===x.slot_start?'selected':'')+'" data-slot="'+escapeHtml(x.slot_start)+'" '+(!x.is_available?'disabled':'')+'><span>'+time+'</span><small>'+(x.is_available?'آزاد':'رزرو شده')+'</small></button>';
+        }).join('');
+        const form='<div class="guest-booking-layout"><div class="guest-calendar-wrap"><h3>تاریخ رزرو شمسی</h3>'+calendarMarkup()+'<p class="guest-selected-date">'+dateText+'</p><h3 class="guest-hours-title">ساعت‌های کاری و رزرو</h3><div class="guest-time-grid">'+(slotLoading?'<p class="hint">در حال دریافت ساعت‌ها...</p>':(slots||'<p class="hint">برای این روز ساعت کاری ثبت نشده یا ظرفیتی وجود ندارد.</p>'))+'</div><p class="hint">'+escapeHtml(bookingMessage)+'</p></div><form id="guestFinalBookingForm" class="guest-final-form"><h3>اطلاعات مشتری</h3><div class="field"><label>نام و نام خانوادگی<input name="customer_name" required minlength="2" maxlength="100" value="'+escapeHtml(bookingForm.customer_name)+'"></label></div><div class="field"><label>شماره تماس<input name="phone" type="tel" required inputmode="tel" maxlength="15" placeholder="09xxxxxxxxx" value="'+escapeHtml(bookingForm.phone)+'"></label></div><div class="field"><label>پیام برای متخصص<textarea name="message" maxlength="500" rows="4" placeholder="اگر توضیحی درباره درخواست خود دارید اینجا بنویسید...">'+escapeHtml(bookingForm.message)+'</textarea></label></div><button type="submit" class="btn primary" '+(!selectedSlot?'disabled':'')+'>ثبت درخواست رزرو</button></form></div>';
+        host.innerHTML=shell('انتخاب روز و ساعت','روزهای سبز دارای ظرفیت آزاد و روزهای قرمز تکمیل‌شده هستند. ساعت‌های رزروشده نیز قرمز نمایش داده می‌شوند.',form);
+        host.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>{let m=calendarMonth+Number(b.dataset.month),y=calendarYear;if(m<1){m=12;y--;}if(m>12){m=1;y++;}calendarMonth=m;calendarYear=y;selectedIso='';selectedJalali='';selectedSlot='';slotOptions=[];monthSlots=[];monthLoaded=false;bookingMessage='';renderBooking();loadGuestMonth();});
         host.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>loadGuestSlots(b.dataset.day));
-        const slotSelect=$('guestSlotSelect');if(slotSelect)slotSelect.onchange=()=>{selectedSlot=slotSelect.value;const submit=$('guestFinalBookingForm')?.querySelector('[type=submit]');if(submit)submit.disabled=!selectedSlot;};
+        host.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{selectedSlot=b.dataset.slot;renderBooking();});
         const formEl=$('guestFinalBookingForm');
         formEl.querySelector('[name=customer_name]').oninput=e=>bookingForm.customer_name=e.target.value;
         formEl.querySelector('[name=phone]').oninput=e=>bookingForm.phone=e.target.value;
         formEl.querySelector('[name=message]').oninput=e=>bookingForm.message=e.target.value;
         formEl.onsubmit=async e=>{
           e.preventDefault();
-          if(!selectedSlot){bookingMessage='ابتدا یک ساعت آزاد انتخاب کنید.';renderBooking();return;}
+          if(!selectedSlot){bookingMessage='ابتدا یک ساعت سبز و آزاد انتخاب کنید.';renderBooking();return;}
           const button=formEl.querySelector('[type=submit]');button.disabled=true;button.textContent='در حال ثبت درخواست...';
           try{
             const phone=String(bookingForm.phone||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
             const {data:id,error}=await db.rpc('vida_guest_booking',{
-              p_salon_slug:'vida-mehran',
-              p_customer_name:String(bookingForm.customer_name||'').trim(),
-              p_phone:phone,
-              p_service_id:selectedService.service_id,
-              p_staff_id:selectedStaff.staff_id,
-              p_starts_at:selectedSlot,
-              p_message:String(bookingForm.message||'').trim()
+              p_salon_slug:'vida-mehran',p_customer_name:String(bookingForm.customer_name||'').trim(),
+              p_phone:phone,p_service_id:selectedService.service_id,p_staff_id:selectedStaff.staff_id,
+              p_starts_at:selectedSlot,p_message:String(bookingForm.message||'').trim()
             });
             if(error)throw error;
             host.innerHTML=shell('درخواست شما ثبت شد 🌷','درخواست برای متخصص انتخاب‌شده ارسال شد.','<div class="guest-booking-success"><strong>شماره پیگیری: '+escapeHtml(id)+'</strong><p>پس از بررسی و تأیید مدیر، نوبت شما قطعی خواهد شد.</p><button type="button" class="btn primary" id="guestStartAgain">بازگشت به خدمات</button></div>');
@@ -595,19 +597,30 @@
           }
         };
         bindBack();
+        if(!monthLoaded&&!monthLoading)loadGuestMonth();
+      }
+      async function loadGuestMonth(){
+        if(monthLoading)return;
+        monthLoading=true;monthLoaded=false;renderBooking();
+        try{
+          const monthStart=jalaliToGregorian(calendarYear,calendarMonth,1);
+          const r=await db.rpc('vida_guest_calendar',{p_salon_slug:'vida-mehran',p_service_id:selectedService.service_id,p_staff_id:selectedStaff.staff_id,p_month_start:monthStart});
+          if(r.error)throw r.error;
+          monthSlots=r.data||[];
+          monthLoaded=true;
+          if(selectedIso)slotOptions=monthSlots.filter(x=>String(x.day_date)===selectedIso);
+          bookingMessage=monthSlots.length?'روزهای سبز ساعت آزاد دارند؛ روزهای قرمز ظرفیتشان تکمیل شده است.':'برای این ماه ساعت کاری ثبت‌شده‌ای وجود ندارد.';
+        }catch(err){bookingMessage=err.message||'دریافت تقویم ناموفق بود.';monthSlots=[];}
+        finally{monthLoading=false;renderBooking();}
       }
       async function loadGuestSlots(iso){
-        selectedIso=iso;selectedSlot='';slotOptions=[];slotLoading=true;
+        selectedIso=iso;selectedSlot='';
         const p=jalaliParts(new Date(iso+'T12:00:00+03:30'));
         selectedJalali=String(p.year)+'/'+String(p.month).padStart(2,'0')+'/'+String(p.day).padStart(2,'0');
-        bookingMessage='در حال بررسی ساعت‌های آزاد...';renderBooking();
-        try{
-          const r=await db.rpc('vida_available_slots',{p_salon_slug:'vida-mehran',p_service_id:selectedService.service_id,p_staff_id:selectedStaff.staff_id,p_date:iso});
-          if(r.error)throw r.error;
-          slotOptions=r.data||[];
-          bookingMessage=slotOptions.length?'روز '+weekNames[(new Date(iso+'T12:00:00Z').getUTCDay()+1)%7]+' انتخاب شد. ساعت آزاد را مشخص کنید.':'برای این روز ساعت آزادی ثبت نشده است؛ روز دیگری را انتخاب کنید.';
-        }catch(err){bookingMessage=err.message||'دریافت ساعت‌های آزاد ناموفق بود.';}
-        finally{slotLoading=false;renderBooking();}
+        slotLoading=true;
+        slotOptions=monthSlots.filter(x=>String(x.day_date)===iso);
+        bookingMessage=slotOptions.some(x=>x.is_available)?'ساعت سبز را برای رزرو انتخاب کنید.':'تمام ساعت‌های این روز رزرو شده‌اند.';
+        slotLoading=false;renderBooking();
       }
       function bindBack(){
         const b=$('guestWizardBack');if(!b)return;

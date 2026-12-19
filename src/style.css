@@ -165,3 +165,24 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .guest-wizard-contact a{color:var(--gold2);font-weight:800;text-decoration:none}
 @media(max-width:700px){.guest-booking-layout{grid-template-columns:1fr}.guest-work-grid{grid-template-columns:1fr}.guest-work-card img{height:240px}}
 @media(max-width:480px){.guest-wizard-title h2{font-size:19px}.guest-main-category,.guest-choice-card,.guest-service-option{padding:12px;gap:10px}.guest-choice-status,.guest-service-option-action{font-size:9px;white-space:normal;text-align:left}.guest-selected-service{grid-template-columns:1fr 1fr}.guest-calendar-grid{gap:3px}.guest-calendar-day{min-height:34px}.guest-calendar-weekday{font-size:9px}}
+
+/* Calendar availability and occupied time slots */
+.guest-calendar-day.available{background:#173d2b;border-color:#287c50;color:#a8f0c3}
+.guest-calendar-day.full{background:#542328;border-color:#a9434b;color:#ffc1c4}
+.guest-calendar-day.closed{background:#242424;color:#777;opacity:.5}
+.guest-calendar-day.loading{background:#282828;color:#aaa}
+.guest-calendar-day.selected{outline:2px solid var(--gold);outline-offset:1px}
+.guest-calendar-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.guest-calendar-legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}
+.guest-calendar-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.guest-calendar-legend i.free{background:#29945a}
+.guest-calendar-legend i.full{background:#b4424a}
+.guest-calendar-legend i.closed{background:#666}
+.guest-hours-title{margin:16px 0 10px;color:var(--gold2);font-size:13px}
+.guest-time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.guest-time-slot{display:grid;gap:3px;justify-items:center;padding:9px 5px;border:1px solid var(--line);border-radius:9px;background:#173d2b;color:#b8f5cd;cursor:pointer}
+.guest-time-slot span{font-size:13px;font-weight:800}
+.guest-time-slot small{font-size:9px}
+.guest-time-slot.booked{background:#542328;border-color:#a9434b;color:#ffc1c4;cursor:not-allowed;opacity:.85}
+.guest-time-slot.selected{outline:2px solid var(--gold);outline-offset:1px;background:#245b3b}
+@media(max-width:480px){.guest-time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.guest-time-slot{padding:8px 3px}}
