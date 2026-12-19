@@ -105,6 +105,28 @@
     <main class="main-area">
       <header class="topbar"><button id="menuToggle" class="menu-toggle" aria-label="منو">☰</button><div><div class="eyebrow">VIDA BEAUTY SALON</div><h2 id="pageTitle">داشبورد</h2></div><div class="top-actions"><div class="top-user" id="topUserProfile" role="button" tabindex="0" title="مشاهده پروفایل"><span class="online-dot"></span><img id="topAvatarImg" class="top-avatar hidden" alt="عکس پروفایل"><span id="topAvatarFallback" class="top-avatar-fallback">و</span><span id="topUserName">کاربر</span></div><button id="topLogoutBtn" class="top-logout" type="button">↪ خروج</button></div></header>
       <div class="content" id="content">
+        <section class="lux-menu-shell" aria-label="دسترسی سریع به بخش‌های برنامه">
+          <div class="lux-menu-head">
+            <div><span class="lux-menu-kicker">VIDA • DREAM INTERFACE</span><h3>دسترسی سریع به بخش‌ها</h3><p>همه امکانات سالن در یک نگاه</p></div>
+            <details class="lux-dropdown">
+              <summary><span>☷</span> منوی کشویی <span class="lux-chevron">⌄</span></summary>
+              <div class="lux-dropdown-list">
+                <button data-go="dashboard">✦ داشبورد</button><button data-go="appointments">◷ نوبت‌ها</button><button data-go="customers">♙ مشتریان</button><button data-go="services">✧ خدمات</button><button data-go="portfolio">▧ نمونه‌کارها</button><button data-go="payments" class="owner-only">تومان پرداخت‌ها</button><button data-go="staff" class="owner-only">♧ کارکنان</button><button data-go="finance" class="owner-only">▤ حسابداری ماهانه</button><button data-go="profile">◉ پروفایل من</button>
+              </div>
+            </details>
+          </div>
+          <div class="lux-menu-grid">
+            <button class="lux-menu-card" data-go="dashboard"><span class="lux-menu-icon">✦</span><b>داشبورد</b><small>نمای کلی سالن</small></button>
+            <button class="lux-menu-card" data-go="appointments"><span class="lux-menu-icon">◷</span><b>نوبت‌ها</b><small>تقویم و رزروها</small></button>
+            <button class="lux-menu-card" data-go="customers"><span class="lux-menu-icon">♙</span><b>مشتریان</b><small>پرونده و سوابق</small></button>
+            <button class="lux-menu-card" data-go="services"><span class="lux-menu-icon">✧</span><b>خدمات</b><small>تعرفه و سرویس‌ها</small></button>
+            <button class="lux-menu-card" data-go="portfolio"><span class="lux-menu-icon">▧</span><b>نمونه‌کارها</b><small>گالری زیبایی</small></button>
+            <button class="lux-menu-card owner-only" data-go="payments"><span class="lux-menu-icon">تومان</span><b>پرداخت‌ها</b><small>دریافت و تسویه</small></button>
+            <button class="lux-menu-card owner-only" data-go="staff"><span class="lux-menu-icon">♧</span><b>کارکنان</b><small>تیم و دسترسی‌ها</small></button>
+            <button class="lux-menu-card owner-only" data-go="finance"><span class="lux-menu-icon">▤</span><b>حسابداری</b><small>درآمد و هزینه‌ها</small></button>
+            <button class="lux-menu-card" data-go="profile"><span class="lux-menu-icon">◉</span><b>پروفایل من</b><small>اطلاعات حساب</small></button>
+          </div>
+        </section>
         <section id="dashboardPage" class="page"></section>
         <section id="appointmentsPage" class="page hidden"></section>
         <section id="customersPage" class="page hidden"></section>
