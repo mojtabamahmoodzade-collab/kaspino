@@ -675,7 +675,7 @@
               p_starts_at:selectedSlot,p_message:'[[VIDA_TERMS_V1_ACCEPTED]]'+String(bookingForm.message||'').trim()
             });
             if(error)throw error;
-            host.innerHTML=shell('درخواست شما ثبت شد 🌷','درخواست برای متخصص انتخاب‌شده ارسال شد.','<div class="guest-booking-success"><strong>شماره پیگیری: '+escapeHtml(id)+'</strong><p>پس از بررسی و تأیید مدیر، نوبت شما قطعی خواهد شد.</p><button type="button" class="btn primary" id="guestStartAgain">بازگشت به خدمات</button></div>');
+            host.innerHTML=shell('درخواست شما ثبت شد 🌷','درخواست برای متخصص انتخاب‌شده ارسال شد و پس از بررسی متخصص یا مدیر نتیجه اعلام می‌شود.','<div class="guest-booking-success"><strong>شماره پیگیری: '+escapeHtml(id)+'</strong><p>پس از بررسی و تأیید مدیر، نوبت شما قطعی خواهد شد.</p><button type="button" class="btn primary" id="guestStartAgain">بازگشت به خدمات</button></div>');
             $('guestStartAgain').onclick=()=>{selectedGroup=null;selectedStaff=null;selectedService=null;renderCategories();};
           }catch(err){
             bookingMessage=err.message||'ثبت درخواست ناموفق بود.';
