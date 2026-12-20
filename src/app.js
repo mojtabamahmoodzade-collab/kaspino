@@ -772,8 +772,7 @@
     if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){$('loginError').textContent='تنظیمات اتصال داخل صفحه پیدا نشد. نسخه سایت را به‌روزرسانی کنید.';return;}
     try{await loadSupabaseSdk();}catch(error){$('loginError').textContent=error.message;return;}
     try{
-      if(localStorage.getItem(REMEMBER_KEY)!=='1'){localStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(AUTH_KEY);}
-      $('rememberMe').checked=localStorage.getItem(REMEMBER_KEY)==='1';
+      $('rememberMe').checked=true;
       db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     }catch(error){$('loginError').textContent='ساخت اتصال به پایگاه داده ناموفق بود. تنظیمات اتصال را بررسی کنید.';console.error(error);return;}
     $('loginError').textContent='';
@@ -789,10 +788,10 @@
     $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');$('appView').addEventListener('click',e=>{const side=$('sidebar'),toggle=$('menuToggle');if(side.classList.contains('open')&&!side.contains(e.target)&&!toggle.contains(e.target))side.classList.remove('open');});$('guestAccessBtn').onclick=()=>{history.pushState({kaspinoGuest:true},'',location.pathname+location.search+'#guest');showGuest();};$('guestBackBtn').onclick=()=>{$('guestView').classList.add('hidden');$('loginView').classList.remove('hidden');};let lastExitBackAt=0;
     window.addEventListener('popstate',event=>{
       if(profile&&!$('appView').classList.contains('hidden')){
-        const now=Date.now();
-        if(lastExitBackAt&&now-lastExitBackAt<=2000){lastExitBackAt=0;return;}
         const previous=event.state?.kaspinoTab;
         if(previous&&titles[previous]){lastExitBackAt=0;navigate(previous,false);return;}
+        const now=Date.now();
+        if(lastExitBackAt&&now-lastExitBackAt<=2000){lastExitBackAt=0;return;}
         lastExitBackAt=now;toast('برای خروج از برنامه، یک بار دیگر دکمه برگشت گوشی را بزنید.');
         history.pushState({kaspinoTab:activeTab,kaspinoExitGuard:true},'',location.pathname+location.search+'#'+activeTab);return;
       }
