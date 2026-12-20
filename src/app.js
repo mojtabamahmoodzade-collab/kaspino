@@ -249,17 +249,12 @@
   }
   function statusFa(s){return ({booked:'رزرو شده',confirmed:'تأیید شده',completed:'انجام شده',cancelled:'لغو شده',no_show:'عدم مراجعه'})[s]||s;}
   async function customers(){
-    const [customerResult,serviceResult]=await Promise.all([
-      db.from('customers').select('*').order('created_at',{ascending:false}).limit(200),
-      db.from('services').select('id,name').eq('is_active',true).order('name')
-    ]);
+    const customerResult=await db.from('customers').select('*').order('created_at',{ascending:false}).limit(200);
     if(customerResult.error)throw customerResult.error;
-    if(serviceResult.error)throw serviceResult.error;
-    const data=customerResult.data||[],serviceList=serviceResult.data||[];
+    const data=customerResult.data||[];
     const fields='<input type="hidden" name="customer_id">'+formField('نام و نام خانوادگی','full_name')+
       formField('شماره تماس','phone','tel',false,'placeholder="09..."')+
-      selectField('خدمت موردنظر مشتری','requested_service_id',serviceList.map(x=>({id:x.id,label:x.name})),false)+
-      '<div class="field full-row"><label>یادداشت<textarea name="notes" placeholder="توضیحات اختیاری"></textarea></label></div>';
+      '<div class="field full-row"><label>یادداشت / توضیحات پزشکی<textarea name="notes" placeholder="در صورت تمایل، بیماری خاص، حساسیت دارویی یا پوستی و نکات مهم مربوط به مشتری را ثبت کنید."></textarea></label></div>';
     const rows=data.map(x=>'<tr><td>'+escapeHtml(x.full_name)+'</td><td>'+escapeHtml(x.phone||'—')+'</td><td>'+faDate(x.created_at)+'</td><td>'+escapeHtml(x.notes||'—')+'</td><td><div class="row-actions"><button class="btn small edit-customer" type="button" data-id="'+escapeHtml(x.id)+'">ویرایش</button><button class="btn danger small delete-customer" type="button" data-id="'+escapeHtml(x.id)+'">حذف</button></div></td></tr>');
     $('customersPage').innerHTML=formPanel('افزودن / ویرایش مشتری','customerForm',fields,'ثبت مشتری')+
       tablePanel('فهرست مشتریان',['نام مشتری','شماره تماس','تاریخ ثبت','یادداشت','عملیات'],rows);
@@ -276,12 +271,6 @@
         if(editingId) result=await db.from('customers').update(payload).eq('id',editingId).eq('salon_id',profile.salon_id);
         else result=await db.from('customers').insert({...payload,salon_id:profile.salon_id}).select('id').single();
         if(result.error)throw result.error;
-        const serviceId=f.get('requested_service_id');
-        if(!editingId&&serviceId){
-          const selected=serviceList.find(x=>x.id===serviceId);
-          const {error:noteError}=await db.from('manager_notifications').insert({salon_id:profile.salon_id,actor_id:user.id,actor_name:payload.full_name,event_type:'customer_service_interest',message:'مشتری '+payload.full_name+' درخواست خدمت '+(selected?.name||'جدید')+' را دارد.',details:{customer_id:result.data?.id||null,phone:payload.phone,service_id:serviceId,service_name:selected?.name||null}});
-          if(noteError)console.warn('Customer service notification:',noteError.message);
-        }
         toast(editingId?'اطلاعات مشتری ویرایش شد.':'مشتری ثبت شد.');
         await customers();
       }catch(err){toast(err.message||'ذخیره اطلاعات مشتری ناموفق بود.');}
