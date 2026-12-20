@@ -14,6 +14,7 @@ declare
   v_service public.services%rowtype;
   v_customer_id uuid;
   v_appointment_id uuid;
+  v_duration integer;
 begin
   select * into v_manager
   from public.profiles
@@ -25,7 +26,7 @@ begin
     raise exception 'فقط مدیر فعال سالن می‌تواند درخواست رزرو را بررسی کند.';
   end if;
 
-  if p_decision not in ('confirmed', 'rejected') then
+  if p_decision is null or p_decision not in ('confirmed', 'rejected') then
     raise exception 'وضعیت انتخاب‌شده معتبر نیست.';
   end if;
 
@@ -71,6 +72,20 @@ begin
     raise exception 'خدمت انتخاب‌شده دیگر فعال نیست.';
   end if;
 
+  v_duration := coalesce(v_request.duration_minutes, v_service.duration_minutes, 60);
+
+  if exists (
+    select 1
+    from public.appointments a
+    where a.salon_id = v_manager.salon_id
+      and a.staff_profile_id = v_staff.profile_id
+      and a.status not in ('cancelled', 'no_show')
+      and a.starts_at < v_request.starts_at + make_interval(mins => v_duration)
+      and coalesce(a.ends_at, a.starts_at + interval '60 minutes') > v_request.starts_at
+  ) then
+    raise exception 'این ساعت توسط نوبت دیگری اشغال شده است؛ درخواست را رد کنید و زمان دیگری پیشنهاد دهید.';
+  end if;
+
   select id into v_customer_id
   from public.customers
   where salon_id = v_manager.salon_id
@@ -91,7 +106,7 @@ begin
   values(
     v_manager.salon_id, v_customer_id, v_service.id, v_staff.profile_id,
     v_request.starts_at,
-    v_request.starts_at + make_interval(mins => coalesce(v_request.duration_minutes, v_service.duration_minutes, 60)),
+    v_request.starts_at + make_interval(mins => v_duration),
     'confirmed',
     'رزرو ثبت‌شده از پنل مهمان',
     auth.uid()
