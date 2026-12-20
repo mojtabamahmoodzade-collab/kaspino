@@ -12,11 +12,11 @@
   const REMEMBER_KEY = 'kaspino-remember-session';
   const AUTH_KEY = 'sb-fwwsctovexpinidemszy-auth-token';
   const authStorage = {
-    getItem: key => localStorage.getItem(REMEMBER_KEY)==='1' ? localStorage.getItem(key) : sessionStorage.getItem(key),
+    getItem: key => localStorage.getItem(key) || sessionStorage.getItem(key),
     setItem: (key, value) => {
-      const keep = $('rememberMe')?.checked === true;
-      if (keep) { localStorage.setItem(REMEMBER_KEY,'1'); localStorage.setItem(key,value); sessionStorage.removeItem(key); }
-      else { localStorage.removeItem(REMEMBER_KEY); localStorage.removeItem(key); sessionStorage.setItem(key,value); }
+      localStorage.setItem(REMEMBER_KEY,'1');
+      localStorage.setItem(key,value);
+      sessionStorage.removeItem(key);
     },
     removeItem: key => { localStorage.removeItem(key); sessionStorage.removeItem(key); localStorage.removeItem(REMEMBER_KEY); }
   };
@@ -92,7 +92,7 @@
       if(topFallback)topFallback.classList.remove('hidden');
     }
   }
-  function showApp(){ $('loginView').classList.add('hidden');$('guestView')?.classList.add('hidden');$('appView').classList.remove('hidden');const headerExit=$('topLogoutBtn');if(headerExit){headerExit.hidden=false;headerExit.style.display='inline-flex';headerExit.onclick=e=>{e.preventDefault();e.stopPropagation();logout();};headerExit.setAttribute('aria-label','خروج از حساب کاربری');} $('sideUserName').textContent=managerDisplayName();$('topUserName').textContent=managerDisplayName();$('sideUserRole').textContent=profile.role==='owner'?'مدیر سالن':'کارمند سالن';paintAvatar(profile.avatar_url);document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('hidden',profile.role!=='owner'));if(profile.role==='owner'&&!managerNotificationChannel){managerNotificationChannel=db.channel('vida-manager-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'manager_notifications',filter:'salon_id=eq.'+profile.salon_id},payload=>{toast(payload.new?.message||'اعلان جدید مدیر');if(activeTab==='dashboard')dashboard().catch(fail);}).subscribe();}navigate('dashboard');if(profile.role==='staff')setupStaffNotifications(); }
+  function showApp(){ $('loginView').classList.add('hidden');$('guestView')?.classList.add('hidden');$('appView').classList.remove('hidden');try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(err=>console.warn('PWA service worker:',err));}catch(_){}const headerExit=$('topLogoutBtn');if(headerExit){headerExit.hidden=false;headerExit.style.display='inline-flex';headerExit.onclick=e=>{e.preventDefault();e.stopPropagation();logout();};headerExit.setAttribute('aria-label','خروج از حساب کاربری');} $('sideUserName').textContent=managerDisplayName();$('topUserName').textContent=managerDisplayName();$('sideUserRole').textContent=profile.role==='owner'?'مدیر سالن':'کارمند سالن';paintAvatar(profile.avatar_url);document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('hidden',profile.role!=='owner'));if(profile.role==='owner'&&!managerNotificationChannel){managerNotificationChannel=db.channel('vida-manager-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'manager_notifications',filter:'salon_id=eq.'+profile.salon_id},payload=>{toast(payload.new?.message||'اعلان جدید مدیر');if(activeTab==='dashboard')dashboard().catch(fail);}).subscribe();}navigate('dashboard');if(profile.role==='staff')setupStaffNotifications(); }
   async function login(username,password){loggingOut=false;const normalized=String(username||'').trim().toLowerCase();let data;if(normalized===MANAGER_USERNAME||normalized===MANAGER_EMAIL){const result=await db.auth.signInWithPassword({email:MANAGER_EMAIL,password});if(result.error)throw result.error;data=result.data;}else if(normalized.includes('@')){const result=await db.auth.signInWithPassword({email:normalized,password});if(result.error)throw result.error;data=result.data;}else{const result=await db.functions.invoke('staff-login',{body:{username:normalized,password}});if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);if(!result.data?.access_token||!result.data?.refresh_token)throw new Error('پاسخ ورود معتبر نیست.');const session=await db.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});if(session.error)throw session.error;data=session.data;}user=data.user||data.session?.user;await getProfile();if(profile.role==='staff'){const note=await db.from('manager_notifications').insert({salon_id:profile.salon_id,actor_id:user.id,actor_name:profile.full_name,event_type:'staff_login',message:'ورود کارمند: '+profile.full_name,details:{username:profile.username||null}});if(note.error)console.warn('Staff login notification:',note.error.message);}if(!profile.is_active){await db.auth.signOut({scope:'local'});throw new Error('حساب کاربری شما غیرفعال است.');}showApp();}
   async function logout(){
     loggingOut=true;
@@ -122,32 +122,19 @@
       }catch(err){console.warn('SMS composer:',err);toast('بازکردن برنامه پیامک ممکن نشد.');}
     };
     const reviewGuestRequest=async(button,decision)=>{
-      const req=(g.data||[]).find(x=>x.id===button.dataset.id);
-      if(!req||req.status!=='pending')return;
-      // Open a temporary window synchronously from the tap. Android can then
-      // hand it to the native SMS app after the booking decision completes.
-      const composer=window.open('about:blank','_blank');
+      const req=(g.data||[]).find(x=>String(x.id)===String(button.dataset.id));
+      if(!req||req.status!=='pending'){toast('این درخواست قبلاً بررسی شده یا پیدا نشد.');return;}
       const oldText=button.textContent;
       button.disabled=true;
       button.textContent=decision==='confirmed'?'در حال تأیید...':'در حال رد...';
       try{
         const result=await db.rpc('vida_review_guest_booking',{p_request_id:req.id,p_decision:decision});
         if(result.error)throw result.error;
-        if(!result.data?.success)throw new Error('بررسی درخواست انجام نشد.');
-        const digits=String(req.phone||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'');
-        const status=decision==='confirmed'?'تأیید شد':'رد شد';
-        const body='مشتری گرامی '+(salon?.name||'ویدا')+'، درخواست رزرو شما '+status+'. خدمت: '+(req.service_name||'—')+'؛ تاریخ و ساعت: '+faDate(req.starts_at)+'.';
-        if(composer&&!composer.closed&&digits){
-          composer.location.href='sms:'+digits+'?body='+encodeURIComponent(body);
-          toast('رزرو بررسی شد؛ پیام آماده است. برای ارسال، دکمه ارسال پیامک را بزنید.');
-        }else{
-          if(composer&&!composer.closed)composer.close();
-          toast(decision==='confirmed'?'نوبت تأیید و در تقویم ثبت شد.':'درخواست رزرو رد شد.');
-          if(digits)toast('برای اطلاع مشتری، ارسال پیامک از گوشی در دسترس نبود؛ شماره مشتری را از فهرست درخواست‌ها بردارید.');
-        }
+        if(!result.data||result.data.success!==true)throw new Error(result.data?.message||'سرور وضعیت موفقیت را برنگرداند.');
+        toast(decision==='confirmed'?'نوبت تأیید و در تقویم ثبت شد.':'درخواست رزرو رد شد.');
         await dashboard();
+        if(activeTab==='appointments')await appointments();
       }catch(err){
-        if(composer&&!composer.closed)composer.close();
         console.error('Guest booking review failed:',err);
         toast((decision==='confirmed'?'خطا در تأیید: ':'خطا در رد درخواست: ')+(err.message||'عملیات انجام نشد'));
         button.disabled=false;
@@ -232,19 +219,44 @@
     });
   }
   async function appointments(){
-    const rq=profile.role==='owner'?db.from('guest_booking_requests').select('*,salon_staff(full_name)').order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[]});
-    const [a,c,s,st,g]=await Promise.all([db.from('appointments').select('*').order('starts_at',{ascending:false}).limit(100),db.from('customers').select('id,full_name').order('full_name'),db.from('services').select('id,name').eq('is_active',true).order('name'),db.from('profiles').select('id,full_name').eq('is_active',true),rq]);
-    [a,c,s,st,g].forEach(x=>{if(x.error)throw x.error});
-    const cm=Object.fromEntries((c.data||[]).map(x=>[x.id,x.full_name])),sm=Object.fromEntries((s.data||[]).map(x=>[x.id,x.name])),tm=Object.fromEntries((st.data||[]).map(x=>[x.id,x.full_name]));
-    const fields=selectField('مشتری','customer_id',(c.data||[]).map(x=>({id:x.id,label:x.full_name})))+selectField('خدمت','service_id',(s.data||[]).map(x=>({id:x.id,label:x.name})),false)+selectField('کارمند','staff_profile_id',(st.data||[]).map(x=>({id:x.id,label:x.full_name})),false)+formField('تاریخ و ساعت شروع','starts_at','datetime-local')+formField('مدت (دقیقه)','duration_minutes','number',false,'min="5" step="5" placeholder="۶۰"')+`<div class="field"><label>وضعیت<select name="status"><option value="booked">رزرو شده</option><option value="confirmed">تأیید شده</option><option value="completed">انجام شده</option></select></label></div><div class="field full-row"><label>یادداشت<textarea name="notes"></textarea></label></div>`;
-    $('appointmentsPage').innerHTML=formPanel('ثبت نوبت جدید','appointmentForm',fields,'ثبت نوبت')+tablePanel('نوبت‌های ثبت‌شده',['مشتری','خدمت','کارمند','زمان','وضعیت'],(a.data||[]).map(x=>`<tr><td>${escapeHtml(cm[x.customer_id]||'—')}</td><td>${escapeHtml(sm[x.service_id]||'—')}</td><td>${escapeHtml(tm[x.staff_profile_id]||'—')}</td><td>${faDate(x.starts_at)}</td><td><span class="status ${x.status}">${statusFa(x.status)}</span></td></tr>`),'هنوز نوبت قطعی ثبت نشده است.');
-    if(profile.role==='owner'){
-      const rows=(g.data||[]).map(x=>`<tr><td>${escapeHtml(x.customer_name||'—')}</td><td>${escapeHtml(x.phone||'—')}</td><td>${escapeHtml(x.service_name||'—')}</td><td>${escapeHtml(x.salon_staff?.full_name||x.details?.staff_name||'—')}</td><td>${faDate(x.starts_at)}</td><td>${x.status==='pending'?'در انتظار بررسی':x.status==='confirmed'?'تأیید شده':x.status==='rejected'?'رد شده':escapeHtml(x.status||'—')}</td><td>${x.status==='pending'?'<button class="btn primary small guest-request-confirm" data-id="'+escapeHtml(x.id)+'">تأیید</button> <button class="btn danger small guest-request-reject" data-id="'+escapeHtml(x.id)+'">رد</button>':'—'}</td></tr>`);
-      $('appointmentsPage').innerHTML+=tablePanel('درخواست‌های رزرو مشتریان مهمان',['نام مشتری','شماره تماس','خدمت','متخصص','زمان درخواستی','وضعیت','عملیات'],rows,'درخواست رزروی از پنل مهمان ثبت نشده است.');
-      const review=async(btn,decision)=>{const req=(g.data||[]).find(x=>String(x.id)===String(btn.dataset.id));if(!req||req.status!=='pending')return;const composer=window.open('about:blank','_blank');btn.disabled=true;try{const r=await db.rpc('vida_review_guest_booking',{p_request_id:req.id,p_decision:decision});if(r.error)throw r.error;if(!r.data?.success)throw new Error('بررسی درخواست انجام نشد.');const phone=String(req.phone||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'');const body='مشتری گرامی '+(salon?.name||'ویدا')+'، درخواست رزرو شما '+(decision==='confirmed'?'تأیید شد':'رد شد')+'. خدمت: '+(req.service_name||'—')+'؛ تاریخ و ساعت: '+faDate(req.starts_at)+'.';if(composer&&!composer.closed&&phone)composer.location.href='sms:'+phone+'?body='+encodeURIComponent(body);else if(composer&&!composer.closed)composer.close();toast('وضعیت درخواست به‌روزرسانی شد.');await appointments();}catch(e){if(composer&&!composer.closed)composer.close();btn.disabled=false;fail(e);}};
-      $('appointmentsPage').querySelectorAll('.guest-request-confirm').forEach(x=>x.onclick=()=>review(x,'confirmed'));$('appointmentsPage').querySelectorAll('.guest-request-reject').forEach(x=>x.onclick=()=>review(x,'rejected'));
-    }
-    $('appointmentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),start=new Date(f.get('starts_at')),duration=Number(f.get('duration_minutes')||60);if(Number.isNaN(start.getTime())){toast('تاریخ و ساعت معتبر وارد کنید.');return;}const payload={salon_id:profile.salon_id,customer_id:f.get('customer_id'),service_id:f.get('service_id')||null,staff_profile_id:f.get('staff_profile_id')||null,starts_at:start.toISOString(),ends_at:new Date(start.getTime()+duration*60000).toISOString(),status:f.get('status'),notes:f.get('notes')||null,created_by:user.id};const {error}=await db.from('appointments').insert(payload);if(error)throw error;toast('نوبت با موفقیت ثبت شد.');appointments().catch(fail);};
+    const {data:requests,error}=await db.from('guest_booking_requests')
+      .select('*,salon_staff(full_name)')
+      .eq('salon_id',profile.salon_id)
+      .order('created_at',{ascending:false}).limit(150);
+    if(error)throw error;
+    const rows=(requests||[]).map(x=>{
+      const pending=x.status==='pending',confirmed=x.status==='confirmed';
+      const phone=String(x.phone||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'');
+      const message='نوبت شما برای روز '+faDate(x.starts_at)+' رزرو شده است. در صورت تأیید تماس بگیرید. مدیریت سالن زیبایی ویدا';
+      const sms=confirmed&&phone?'<button type="button" class="btn ghost small send-booking-sms" data-phone="'+escapeHtml(phone)+'" data-message="'+escapeHtml(message)+'">ارسال پیامک رزرو</button>':'—';
+      const actions=pending?'<div class="row-actions"><button type="button" class="btn primary small guest-request-confirm" data-id="'+escapeHtml(x.id)+'">تأیید</button><button type="button" class="btn danger small guest-request-reject" data-id="'+escapeHtml(x.id)+'">رد</button></div>':sms;
+      const status=pending?'در انتظار بررسی':confirmed?'تأیید شده':x.status==='rejected'?'رد شده':escapeHtml(x.status||'—');
+      return '<tr><td>'+escapeHtml(x.customer_name||'—')+'</td><td>'+escapeHtml(x.phone||'—')+'</td><td>'+escapeHtml(x.service_name||'—')+'</td><td>'+escapeHtml(x.salon_staff?.full_name||x.details?.staff_name||'—')+'</td><td>'+faDate(x.starts_at)+'</td><td><span class="status '+(confirmed?'completed':x.status==='rejected'?'cancelled':'')+'">'+status+'</span></td><td>'+actions+'</td></tr>';
+    });
+    $('appointmentsPage').innerHTML=tablePanel('درخواست‌ها و نوبت‌های ورودی پنل مشتری',['نام مشتری','شماره تماس','خدمت','متخصص','روز و ساعت','وضعیت','عملیات'],rows,'هنوز هیچ درخواست نوبتی از پنل مشتری ثبت نشده است.');
+    const review=async(btn,decision)=>{
+      const req=(requests||[]).find(x=>String(x.id)===String(btn.dataset.id));
+      if(!req||req.status!=='pending'){toast('این درخواست قبلاً بررسی شده یا پیدا نشد.');return;}
+      const old=btn.textContent;btn.disabled=true;btn.textContent=decision==='confirmed'?'در حال تأیید...':'در حال رد...';
+      try{
+        const {data,error}=await db.rpc('vida_review_guest_booking',{p_request_id:req.id,p_decision:decision});
+        if(error)throw error;
+        if(!data||data.success!==true)throw new Error(data?.message||'سرور وضعیت موفقیت را برنگرداند.');
+        toast(decision==='confirmed'?'نوبت تأیید و در تقویم ثبت شد.':'درخواست رزرو رد شد.');
+        await appointments();
+        if(activeTab==='dashboard')await dashboard();
+      }catch(err){console.error('Guest booking review failed:',err);toast((decision==='confirmed'?'خطا در تأیید: ':'خطا در رد درخواست: ')+(err.message||'عملیات انجام نشد'));btn.disabled=false;btn.textContent=old;}
+    };
+    $('appointmentsPage').querySelectorAll('.guest-request-confirm').forEach(btn=>btn.onclick=()=>review(btn,'confirmed'));
+    $('appointmentsPage').querySelectorAll('.guest-request-reject').forEach(btn=>btn.onclick=()=>review(btn,'rejected'));
+    $('appointmentsPage').querySelectorAll('.send-booking-sms').forEach(btn=>btn.onclick=()=>{
+      const phone=btn.dataset.phone,body=btn.dataset.message;
+      if(!phone){toast('شماره همراه مشتری ثبت نشده است.');return;}
+      const link=document.createElement('a');link.href='sms:'+phone+'?body='+encodeURIComponent(body);link.style.display='none';document.body.appendChild(link);
+      try{link.click();toast('پیام آماده شد؛ برای ارسال، دکمه ارسال را در برنامه پیامک گوشی بزنید.');}
+      catch(err){toast('بازکردن برنامه پیامک ممکن نشد.');}
+      finally{link.remove();}
+    });
   }
   function statusFa(s){return ({booked:'رزرو شده',confirmed:'تأیید شده',completed:'انجام شده',cancelled:'لغو شده',no_show:'عدم مراجعه'})[s]||s;}
   async function customers(){
