@@ -10,6 +10,7 @@
   const MANAGER_EMAIL = 'mojtaba.mahmodzade@gmail.com';
   const MANAGER_USERNAME = 'arezooashorii';
   const REMEMBER_KEY = 'kaspino-remember-session';
+  const LOGOUT_KEY = 'kaspino-explicitly-logged-out';
   const AUTH_KEY = 'sb-fwwsctovexpinidemszy-auth-token';
   const authStorage = {
     getItem: key => localStorage.getItem(key) || sessionStorage.getItem(key),
@@ -93,9 +94,11 @@
     }
   }
   function showApp(){ $('loginView').classList.add('hidden');$('guestView')?.classList.add('hidden');$('appView').classList.remove('hidden');try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(err=>console.warn('PWA service worker:',err));}catch(_){}const headerExit=$('topLogoutBtn');if(headerExit){headerExit.hidden=false;headerExit.style.display='inline-flex';headerExit.onclick=e=>{e.preventDefault();e.stopPropagation();logout();};headerExit.setAttribute('aria-label','خروج از حساب کاربری');} $('sideUserName').textContent=managerDisplayName();$('topUserName').textContent=managerDisplayName();$('sideUserRole').textContent=profile.role==='owner'?'مدیر سالن':'کارمند سالن';paintAvatar(profile.avatar_url);document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('hidden',profile.role!=='owner'));if(profile.role==='owner'&&!managerNotificationChannel){managerNotificationChannel=db.channel('vida-manager-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'manager_notifications',filter:'salon_id=eq.'+profile.salon_id},payload=>{toast(payload.new?.message||'اعلان جدید مدیر');if(activeTab==='dashboard')dashboard().catch(fail);}).subscribe();}navigate('dashboard');if(profile.role==='staff')setupStaffNotifications(); }
-  async function login(username,password){loggingOut=false;const normalized=String(username||'').trim().toLowerCase();let data;if(normalized===MANAGER_USERNAME||normalized===MANAGER_EMAIL){const result=await db.auth.signInWithPassword({email:MANAGER_EMAIL,password});if(result.error)throw result.error;data=result.data;}else if(normalized.includes('@')){const result=await db.auth.signInWithPassword({email:normalized,password});if(result.error)throw result.error;data=result.data;}else{const result=await db.functions.invoke('staff-login',{body:{username:normalized,password}});if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);if(!result.data?.access_token||!result.data?.refresh_token)throw new Error('پاسخ ورود معتبر نیست.');const session=await db.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});if(session.error)throw session.error;data=session.data;}user=data.user||data.session?.user;await getProfile();if(profile.role==='staff'){const note=await db.from('manager_notifications').insert({salon_id:profile.salon_id,actor_id:user.id,actor_name:profile.full_name,event_type:'staff_login',message:'ورود کارمند: '+profile.full_name,details:{username:profile.username||null}});if(note.error)console.warn('Staff login notification:',note.error.message);}if(!profile.is_active){await db.auth.signOut({scope:'local'});throw new Error('حساب کاربری شما غیرفعال است.');}showApp();}
+  async function login(username,password){localStorage.removeItem(LOGOUT_KEY);loggingOut=false;const normalized=String(username||'').trim().toLowerCase();let data;if(normalized===MANAGER_USERNAME||normalized===MANAGER_EMAIL){const result=await db.auth.signInWithPassword({email:MANAGER_EMAIL,password});if(result.error)throw result.error;data=result.data;}else if(normalized.includes('@')){const result=await db.auth.signInWithPassword({email:normalized,password});if(result.error)throw result.error;data=result.data;}else{const result=await db.functions.invoke('staff-login',{body:{username:normalized,password}});if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);if(!result.data?.access_token||!result.data?.refresh_token)throw new Error('پاسخ ورود معتبر نیست.');const session=await db.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});if(session.error)throw session.error;data=session.data;}user=data.user||data.session?.user;await getProfile();if(profile.role==='staff'){const note=await db.from('manager_notifications').insert({salon_id:profile.salon_id,actor_id:user.id,actor_name:profile.full_name,event_type:'staff_login',message:'ورود کارمند: '+profile.full_name,details:{username:profile.username||null}});if(note.error)console.warn('Staff login notification:',note.error.message);}if(!profile.is_active){await db.auth.signOut({scope:'local'});throw new Error('حساب کاربری شما غیرفعال است.');}showApp();}
   async function logout(){
     loggingOut=true;
+    // Persist an explicit logout choice so a restored Supabase session cannot reopen the panel on reload.
+    try{localStorage.setItem(LOGOUT_KEY,'1');}catch(_){}
     if(staffNotificationChannel){try{await db.removeChannel(staffNotificationChannel);}catch(_){}staffNotificationChannel=null;}
     user=null;profile=null;salon=null;
     $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginPassword').value='';
@@ -790,7 +793,14 @@
     db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&location.hash.includes('type=invite'))){passwordRecovery=true;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('showRegisterBtn').classList.add('hidden');$('passwordUpdateView').classList.remove('hidden');}if(event==='SIGNED_OUT'||(!session&&loggingOut)){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');user=null;profile=null;salon=null;}});
     const {data,error}=await db.auth.getSession();
     if(error){$('loginError').textContent='برقراری ارتباط با پایگاه داده ناموفق بود: '+error.message;return;}
-    if(data.session&&!passwordRecovery){
+    const explicitlyLoggedOut=localStorage.getItem(LOGOUT_KEY)==='1';
+    if(explicitlyLoggedOut){
+      // A user-requested logout always wins over any stale/restored browser session.
+      try{await db.auth.signOut({scope:'local'});}catch(e){console.warn('Clear stale session after logout:',e);}
+      authStorage.removeItem(AUTH_KEY);
+      user=null;profile=null;salon=null;
+      $('appView').classList.add('hidden');$('guestView').classList.add('hidden');$('loginView').classList.remove('hidden');
+    }else if(data.session&&!passwordRecovery){
       if(new URLSearchParams(location.search).get('welcome')==='1'){
         passwordRecovery=true;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('showRegisterBtn').classList.add('hidden');$('passwordUpdateView').classList.remove('hidden');
       }else{
