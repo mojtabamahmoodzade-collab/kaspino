@@ -777,10 +777,10 @@
     $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');$('appView').addEventListener('click',e=>{const side=$('sidebar'),toggle=$('menuToggle');if(side.classList.contains('open')&&!side.contains(e.target)&&!toggle.contains(e.target))side.classList.remove('open');});$('guestAccessBtn').onclick=()=>{history.pushState({kaspinoGuest:true},'',location.pathname+location.search+'#guest');showGuest();};$('guestBackBtn').onclick=()=>{$('guestView').classList.add('hidden');$('loginView').classList.remove('hidden');};let lastExitBackAt=0;
     window.addEventListener('popstate',event=>{
       if(profile&&!$('appView').classList.contains('hidden')){
-        const previous=event.state?.kaspinoTab;
-        if(previous&&titles[previous]){lastExitBackAt=0;navigate(previous,false);return;}
         const now=Date.now();
         if(lastExitBackAt&&now-lastExitBackAt<=2000){lastExitBackAt=0;return;}
+        const previous=event.state?.kaspinoTab;
+        if(previous&&titles[previous]){lastExitBackAt=0;navigate(previous,false);return;}
         lastExitBackAt=now;toast('برای خروج از برنامه، یک بار دیگر دکمه برگشت گوشی را بزنید.');
         history.pushState({kaspinoTab:activeTab,kaspinoExitGuard:true},'',location.pathname+location.search+'#'+activeTab);return;
       }
