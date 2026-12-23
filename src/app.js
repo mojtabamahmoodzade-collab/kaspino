@@ -327,7 +327,16 @@
     const fields='<input type="hidden" name="service_id">'+formField('نام خدمت','name')+'<div class="field"><label>دسته‌بندی<select name="category">'+categories.map(c=>'<option>'+c+'</option>').join('')+'</select></label></div>'+formField('مبلغ عددی (تومان) — اختیاری','price','number',false,'min="0" step="1000"')+'<div class="field full-row"><label>متن قیمت / توضیح هزینه<textarea name="price_text" placeholder="مثلاً از ۵۰۰ هزار تومان · قیمت نهایی پس از مشاوره · توافقی"></textarea></label></div>'+formField('مدت (دقیقه)','duration_minutes','number',true,'min="5" step="5"')+'<div class="field"><label><input type="checkbox" name="is_active" checked> نمایش خدمت برای مشتریان و رزرو آنلاین</label></div>'+'<div class="field full-row"><label>متخصصان ارائه‌دهنده این خدمت<select name="staff_ids" multiple size="'+Math.min(5,Math.max(2,team.length))+'">'+team.map(t=>'<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.full_name+(t.job_title?' · '+t.job_title:''))+'</option>').join('')+'</select><small class="hint">برای رزرو آنلاین، متخصصان مرتبط را انتخاب کنید.</small></label></div><div class="field full-row"><label>توضیحات<textarea name="description"></textarea></label></div>';
     const rows=list.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.category||'سایر خدمات')+'</td><td>'+(x.price_text?escapeHtml(x.price_text):(Number(x.price)>0?money(x.price):'تعیین نشده'))+'</td><td>'+(x.duration_minutes?money(x.duration_minutes).replace(' تومان',' دقیقه'):'—')+'</td><td><span class="status '+(x.is_active?'completed':'cancelled')+'">'+(x.is_active?'فعال':'غیرفعال')+'</span></td><td>'+(profile.role==='owner'?'<div class="row-actions"><button class="btn small edit-service" type="button" data-id="'+escapeHtml(x.id)+'">ویرایش</button><button class="btn danger small delete-service" type="button" data-id="'+escapeHtml(x.id)+'">حذف</button></div>':'—')+'</td></tr>');
     $('servicesPage').innerHTML=(profile.role==='owner'?formPanel('افزودن / ویرایش خدمت','serviceForm',fields,'ثبت خدمت'):'<div class="panel"><p class="hint">مشاهده خدمات برای کارکنان فعال است؛ افزودن و ویرایش خدمات فقط در دسترس مدیر سالن است.</p></div>')+
-      (profile.role==='owner'&&list.some(x=>!x.is_active)?'<div class="panel"><p class="hint">خدمات غیرفعال در فهرست مدیریت دیده می‌شوند اما برای مشتری نمایش داده نمی‌شوند. پیش از فعال‌سازی، قیمت و مدت را بررسی و در صورت نیاز ویرایش کنید. قیمت صفر به مشتری به‌صورت «قیمت با هماهنگی سالن» نمایش داده می‌شود.</p></div>':'')+tablePanel(profile.role==='owner'?'فهرست خدمات سالن':'خدمات اختصاصی شما',['نام خدمت','دسته‌بندی','قیمت','مدت','وضعیت','عملیات'],rows);
+      (profile.role==='owner'&&list.some(x=>!x.is_active)?'<div class="panel"><p class="hint">خدمات غیرفعال در فهرست مدیریت دیده می‌شوند اما برای مشتری نمایش داده نمی‌شوند. پیش از فعال‌سازی، قیمت و مدت را بررسی و در صورت نیاز ویرایش کنید. قیمت صفر به مشتری به‌صورت «قیمت با هماهنگی سالن» نمایش داده می‌شود.</p></div>':'')+
+      '<div class="panel service-list-search"><div class="field"><label>جستجوی خدمات<input id="serviceListSearch" type="search" placeholder="نام یا دسته‌بندی خدمت را جستجو کنید..."></label></div></div>'+
+      tablePanel(profile.role==='owner'?'فهرست خدمات سالن':'خدمات اختصاصی شما',['نام خدمت','دسته‌بندی','قیمت','مدت','وضعیت','عملیات'],rows);
+    const serviceListSearch=$('serviceListSearch');
+    if(serviceListSearch)serviceListSearch.oninput=()=>{
+      const q=serviceListSearch.value.trim().toLocaleLowerCase('fa');
+      $('servicesPage').querySelectorAll('table tbody tr').forEach(row=>{
+        row.hidden=!row.textContent.toLocaleLowerCase('fa').includes(q);
+      });
+    };
     if(profile.role!=='owner')return;
     const form=$('serviceForm'),submit=form.querySelector('button[type="submit"]');let editingId=null;
     const resetEditor=()=>{editingId=null;form.reset();form.elements.service_id.value='';submit.textContent='ثبت خدمت';const cancel=form.querySelector('[data-cancel-edit]');if(cancel)cancel.remove();};
@@ -379,9 +388,9 @@
     const serviceOptions=(sr.data||[]).map(x=>({id:x.id,label:x.name+(x.is_active?'':' · غیرفعال')}));
     const staffOptions=(tr.data||[]).map(x=>({id:x.id,label:x.full_name}));
     const fields='<input type="hidden" name="item_id">'+formField('عنوان نمونه‌کار','title')+
-      selectField('خدمت مرتبط','service_id',serviceOptions,true)+
+      '<div class="field full-row"><label>جستجوی خدمت<input name="service_search" type="search" placeholder="نام خدمت را بنویسید..."></label><label>خدمت مرتبط<select name="service_id" required><option value="">انتخاب کنید</option>'+serviceOptions.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.label)+'</option>').join('')+'</select></label></div>'+
       (owner?selectField('متخصص','staff_id',staffOptions,true):'<input type="hidden" name="staff_id" value="'+escapeHtml(staffRecord.id)+'"><div class="field"><label>متخصص</label><div class="readonly-field">'+escapeHtml(staffRecord.full_name)+'</div></div>')+
-      '<div class="field full-row"><label>انتخاب عکس از گالری دستگاه<input name="portfolio_file" type="file" accept="image/jpeg,image/png,image/webp"></label><small class="hint">JPG، PNG یا WEBP · حداکثر ۵ مگابایت</small></div>'+
+      '<div class="field full-row"><label>انتخاب عکس از گالری دستگاه<input name="portfolio_file" type="file"></label><small class="hint">محدودیت پسوند یا حجم در فرم اعمال نمی‌شود؛ محدودیت‌های خود فضای ذخیره‌سازی همچنان ممکن است اعمال شوند.</small></div>'+
       formField('آدرس عکس (URL) — در صورت نداشتن فایل','image_url','url',false)+
       '<div class="field full-row"><label>مواد و متریال استفاده‌شده<textarea name="materials"></textarea></label></div>'+
       formField('برند متریال','brand_names','text',false)+
@@ -391,23 +400,52 @@
     $('portfolioPage').innerHTML=formPanel(owner?'ثبت نمونه‌کار جدید':'ثبت نمونه‌کار تخصصی شما','portfolioForm',fields,'ذخیره نمونه‌کار')+
       '<div class="section-head"><h3>'+(owner?'گالری نمونه‌کارها':'نمونه‌کارهای شما')+'</h3></div><div class="portfolio-grid">'+(cards||'<div class="panel empty">هنوز نمونه‌کاری ثبت نشده است.</div>')+'</div>';
     const form=$('portfolioForm');let editing=null;
+    const serviceSearch=form.elements.service_search;
+    const serviceSelect=form.elements.service_id;
+    const allServiceOptions=Array.from(serviceSelect.options).map(o=>({value:o.value,text:o.text}));
+    serviceSearch.oninput=()=>{
+      const query=serviceSearch.value.trim().toLocaleLowerCase('fa');
+      const selected=serviceSelect.value;
+      serviceSelect.innerHTML=allServiceOptions.filter(o=>!o.value||o.text.toLocaleLowerCase('fa').includes(query)).map(o=>'<option value="'+escapeHtml(o.value)+'">'+escapeHtml(o.text)+'</option>').join('');
+      serviceSelect.value=selected;
+    };
     form.onsubmit=async e=>{
-      e.preventDefault();const v=new FormData(form);const file=form.elements.portfolio_file.files?.[0]||null;
-      const payload={salon_id:profile.salon_id,title:String(v.get('title')||'').trim(),service_id:v.get('service_id')||null,staff_id:owner?(v.get('staff_id')||null):staffRecord.id,image_url:String(v.get('image_url')||'').trim(),materials:String(v.get('materials')||'').trim()||null,brand_names:String(v.get('brand_names')||'').trim()||null,description:String(v.get('description')||'').trim()||null,is_published:true};
+      e.preventDefault();
+      const submit=form.querySelector('[type=submit]');
+      if(submit.disabled)return;
+      const v=new FormData(form);
+      const file=form.elements.portfolio_file.files?.[0]||null;
+      const previous=editing?visibleData.find(x=>String(x.id)===String(editing)):null;
+      const payload={salon_id:profile.salon_id,title:String(v.get('title')||'').trim(),service_id:v.get('service_id')||null,staff_id:owner?(v.get('staff_id')||null):staffRecord.id,image_url:String(v.get('image_url')||'').trim()||(previous?.image_url||''),materials:String(v.get('materials')||'').trim()||null,brand_names:String(v.get('brand_names')||'').trim()||null,description:String(v.get('description')||'').trim()||null,is_published:true};
       if(!payload.title||!payload.service_id||!payload.staff_id){toast('عنوان، خدمت مرتبط و متخصص را انتخاب کنید.');return;}
       if(!owner&&!serviceOptions.some(x=>x.id===payload.service_id)){toast('می‌توانید فقط برای خدمات اختصاص‌یافته به خودتان نمونه‌کار ثبت کنید.');return;}
-      if(file){
-        if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('عکس باید JPG، PNG یا WEBP و حداکثر ۵ مگابایت باشد.');return;}
-        try{
-          const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+      submit.disabled=true;
+      const oldLabel=submit.textContent;
+      submit.textContent='در حال ذخیره...';
+      try{
+        if(file){
+          const originalExt=(file.name.match(/\.([a-z0-9]{1,10})$/i)||[])[1];
+          const mimeExt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','image/avif':'avif'};
+          const ext=(originalExt||mimeExt[file.type]||'file').toLowerCase();
           const path=owner?profile.salon_id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext:profile.salon_id+'/'+user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-          const up=await db.storage.from('vida-portfolio').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
-          if(up.error)throw up.error;payload.image_url=db.storage.from('vida-portfolio').getPublicUrl(path).data.publicUrl;
-        }catch(err){toast('بارگذاری عکس ناموفق بود: '+(err.message||'خطای ذخیره‌سازی'));return;}
+          const up=await db.storage.from('vida-portfolio').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
+          if(up.error)throw up.error;
+          payload.image_url=db.storage.from('vida-portfolio').getPublicUrl(path).data.publicUrl;
+        }
+        if(!/^https?:\/\//i.test(payload.image_url))throw new Error('یک عکس از گالری انتخاب کنید یا آدرس معتبر عکس وارد کنید.');
+        const saved=editing
+          ?await db.from('portfolio_items').update(payload).eq('id',editing).eq('salon_id',profile.salon_id)
+          :await db.from('portfolio_items').insert(payload);
+        if(saved.error)throw saved.error;
+        toast(editing?'تغییرات نمونه‌کار ذخیره شد.':'نمونه‌کار با موفقیت ذخیره شد.');
+        await portfolio();
+      }catch(err){
+        console.error('Portfolio save failed:',err);
+        toast('ذخیره نمونه‌کار انجام نشد: '+(err.message||'خطای نامشخص'));
+      }finally{
+        submit.disabled=false;
+        submit.textContent=oldLabel;
       }
-      if(!/^https?:\/\//i.test(payload.image_url)){toast('یک عکس از گالری انتخاب کنید یا آدرس معتبر عکس وارد کنید.');return;}
-      const q=editing?db.from('portfolio_items').update(payload).eq('id',editing).eq('salon_id',profile.salon_id):db.from('portfolio_items').insert(payload);
-      const saved=await q;if(saved.error){toast(saved.error.message);return;}toast('نمونه‌کار ذخیره شد.');await portfolio();
     };
     $('portfolioPage').querySelectorAll('.edit-portfolio').forEach(b=>b.onclick=async()=>{
       const x=visibleData.find(z=>z.id===b.dataset.id);if(!x)return;editing=x.id;
